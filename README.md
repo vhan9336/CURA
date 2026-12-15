@@ -5,8 +5,8 @@ server with a browser interface: accounts, a daily schedule, routine check-ins,
 on-device sound alerts, emergency contacts, a private history calendar,
 resources, and an optional digital helper.
 
-The website is a preview. It has a waitlist page and a download button for the
-Android app. The app is a small Java shell that opens the same CURA interface on
+The website is a preview. It has a waitlist page for early access to the Android
+app. The app is not linked for download from the site. The app is a small Java shell that opens the same CURA interface on
 the server, so one account works in the browser and on the phone.
 
 The server and all business logic are Java 21. The interface is HTML, CSS and
@@ -68,10 +68,9 @@ in the background.
 
 ## The preview site and the app
 
-The landing page is a preview, not the product. It has two calls to action:
-
-- **Download app** sends `web/download/cura.apk`.
-- **Join the waitlist** opens `/waitlist`, which takes an email address.
+The landing page is a preview, not the product. Its call to action is **Join the
+waitlist**, which opens `/waitlist` and takes an email address. The signed APK is
+still built into `web/download/cura.apk`, but no page links to it.
 
 The APK opens the CURA server in a WebView. On first launch it asks for the
 server address and remembers it. Change it later from the menu item **Server
@@ -169,7 +168,7 @@ complete.
 ```
 server/src/app/   Java server: HTTP, storage, logic, sessions, waitlist, tests
 web/              HTML, CSS, browser modules, local GSAP, icons and social image
-web/download/     The signed APK that the download button serves
+web/download/     The signed APK (not linked from the site)
 android/          Android shell: manifest, resources, activity, APK build script
 tools/            Optional Java share-image generator
 build.sh          Compile the Java server

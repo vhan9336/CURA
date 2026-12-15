@@ -292,16 +292,7 @@ export function render(ctx) {
     el("div", { class: "panel-head" }, el("h2", { id: "phone-title", text: "CURA on your phone" }), icon("phone")),
     el("p", {
       class: "small",
-      text: "Install the Android app to keep CURA one tap away. It opens this same account, schedule and history."
-    }),
-    el(
-      "div",
-      { class: "button-row" },
-      el("a", { class: "btn btn-primary", href: "/download/cura.apk", download: "" }, icon("arrow-right"), "Download the app")
-    ),
-    el("p", {
-      class: "small",
-      text: "Android 8 or newer. On iPhone, open CURA in the browser and add it to your home screen."
+      text: "A CURA app is in the works. For now, open CURA in your phone's browser and add it to your home screen. It opens this same account, schedule and history."
     })
   );
 
