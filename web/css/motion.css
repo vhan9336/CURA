@@ -1,0 +1,197 @@
+/* Only active after GSAP has set initial states. */
+html.motion .hero h1 em {
+  background-size: 200% 100%;
+  animation: word-drift 16s ease-in-out infinite alternate;
+}
+
+html.motion .story {
+  height: 280vh;
+}
+
+html.motion .story-pin {
+  position: sticky;
+  top: calc(var(--header-h) + 20px);
+  height: calc(100svh - var(--header-h) - 40px);
+  align-items: center;
+}
+
+html.motion .story-rail {
+  height: 72%;
+}
+
+html.motion .story-panels {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+
+html.motion .story-panel {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 600px;
+  min-height: 0;
+  padding: clamp(20px, 3vw, 32px);
+  translate: 0 -50%;
+}
+
+/* The check-in card follows the palette of the frame, not the page theme. */
+html.motion .checkin-preview {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Cursor follower: decoration only, never covers inputs or dialogs. */
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-cursor);
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 1px solid rgb(var(--pine) / 0.55);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0);
+  transition:
+    width 160ms var(--ease),
+    height 160ms var(--ease),
+    margin 160ms var(--ease),
+    opacity 160ms var(--ease),
+    border-color 160ms var(--ease);
+}
+
+.cursor-ring.is-visible {
+  opacity: 1;
+}
+
+.cursor-ring.is-link {
+  width: 42px;
+  height: 42px;
+  margin: -21px 0 0 -21px;
+  border-color: rgb(var(--amber) / 0.8);
+}
+
+html.app-mode .cursor-ring {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-ring {
+    display: none;
+  }
+}
+
+/* The magnetic primary action is allowed to move 6px at most. */
+
+@keyframes word-drift {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+/* Native scroll-linked drawing when the browser supports it. */
+@supports (animation-timeline: view()) {
+  .draw-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw-line linear both;
+    animation-timeline: view();
+    animation-range: cover 18% cover 72%;
+  }
+
+  @keyframes draw-line {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion .hero h1 em {
+    animation: none;
+  }
+
+  html.motion .story {
+    height: auto;
+  }
+
+  html.motion .story-pin {
+    position: relative;
+    top: auto;
+    height: auto;
+    align-items: stretch;
+  }
+
+  html.motion .story-rail {
+    height: auto;
+  }
+
+  html.motion .story-panels {
+    height: auto;
+    display: grid;
+    gap: var(--s5);
+  }
+
+  html.motion .story-panel {
+    position: relative;
+    inset: auto;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none;
+    max-width: none;
+    padding: clamp(20px, 3vw, 30px);
+  }
+
+  .draw-path {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
+
+@media (max-width: 767px) {
+  html.motion .story {
+    height: auto;
+  }
+
+  html.motion .story-pin {
+    position: relative;
+    top: auto;
+    height: auto;
+    display: grid;
+    align-items: stretch;
+  }
+
+  html.motion .story-rail {
+    display: none;
+  }
+
+  html.motion .story-panels {
+    display: grid;
+    height: auto;
+    gap: var(--s5);
+  }
+
+  html.motion .story-panel {
+    position: relative;
+    inset: auto;
+    display: grid;
+    max-width: none;
+    min-height: 0;
+    padding: clamp(20px, 3vw, 30px);
+    translate: none;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+}

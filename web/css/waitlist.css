@@ -1,0 +1,162 @@
+/* Waitlist page */
+
+.waitlist-hero {
+  padding-block: clamp(36px, 5vw, 76px) clamp(48px, 7vw, 96px);
+}
+
+.waitlist-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+
+.waitlist-copy h1 {
+  max-width: 14ch;
+  margin-top: var(--s4);
+}
+
+.waitlist-points {
+  display: grid;
+  gap: 12px;
+  margin-top: var(--s6);
+}
+
+.waitlist-points li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: rgb(var(--ink-soft));
+}
+
+.waitlist-points .icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: rgb(var(--pine));
+}
+
+.waitlist-card {
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid rgb(var(--line));
+  border-radius: var(--radius-large);
+  background: rgb(var(--surface));
+  box-shadow: var(--shadow-2);
+}
+
+.waitlist-card h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.waitlist-card .small {
+  margin-top: 8px;
+}
+
+.waitlist-done {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.waitlist-done[hidden] {
+  display: none;
+}
+
+.done-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(var(--pine-soft));
+  color: rgb(var(--pine));
+}
+
+.done-mark .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.waitlist-done .btn {
+  margin-top: 4px;
+}
+
+.waitlist-note {
+  padding-block: clamp(40px, 6vw, 76px);
+  border-top: 1px solid rgb(var(--line));
+  background: rgb(var(--paper-2));
+}
+
+.waitlist-note-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.waitlist-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s5);
+  margin-top: var(--s5);
+}
+
+.waitlist-facts article {
+  padding: clamp(18px, 2.4vw, 24px);
+  border: 1px solid rgb(var(--line));
+  border-radius: var(--radius-surface);
+  background: rgb(var(--surface));
+}
+
+.fact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgb(var(--pine-soft));
+  color: rgb(var(--pine));
+}
+
+.fact-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.waitlist-facts h3 {
+  margin-top: 12px;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.waitlist-facts .small {
+  margin-top: 6px;
+}
+
+@media (max-width: 900px) {
+  .waitlist-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .waitlist-copy h1 {
+    max-width: 16ch;
+  }
+}
+
+@media (max-width: 640px) {
+  .waitlist-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .waitlist-card .btn-block {
+    width: 100%;
+  }
+}

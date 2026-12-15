@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">CURA</string>
+  <string name="default_server">__CURA_APP_URL__</string>
+  <string name="setup_title">Connect to CURA</string>
+  <string name="setup_body">Enter the CURA server address. Ask the CURA team for the current one.</string>
+  <string name="setup_hint">https://example.com</string>
+  <string name="setup_action">Open CURA</string>
+  <string name="setup_error">Enter a web address that starts with http or https.</string>
+  <string name="offline_title">CURA did not load</string>
+  <string name="offline_body">Check your connection, then try again.</string>
+  <string name="retry">Try again</string>
+  <string name="menu_server">Server address</string>
+</resources>

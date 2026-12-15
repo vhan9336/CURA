@@ -1,0 +1,98 @@
+:root {
+  color-scheme: light;
+
+  --paper: 245 242 234;
+  --paper-2: 239 235 224;
+  --surface: 255 253 248;
+  --surface-2: 249 246 238;
+  --ink: 20 35 31;
+  --ink-soft: 48 65 59;
+  --muted: 94 108 101;
+  --line: 225 220 207;
+  --line-strong: 204 197 181;
+  --pine: 15 92 78;
+  --pine-strong: 8 61 52;
+  --pine-deep: 8 61 52;
+  --pine-soft: 227 240 232;
+  --on-pine: 250 248 241;
+  --amber: 183 112 38;
+  --amber-soft: 247 235 215;
+  --rust: 171 66 44;
+  --on-rust: 255 250 246;
+  --rust-soft: 250 231 225;
+  --sky: 52 102 122;
+  --shader-a: #0b3f37;
+  --shader-b: #157363;
+  --shader-c: #c58a4f;
+
+  --shadow-1: 0 1px 2px rgb(20 35 31 / 0.06);
+  --shadow-2: 0 12px 28px -18px rgb(20 35 31 / 0.32);
+  --shadow-3: 0 28px 64px -32px rgb(20 35 31 / 0.46);
+
+  --radius-control: 10px;
+  --radius-surface: 18px;
+  --radius-large: 26px;
+  --radius-pill: 999px;
+
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --wrap: 1180px;
+  --gutter: clamp(20px, 5vw, 40px);
+  --header-h: 68px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: clamp(1.9rem, 3.6vw, 2.85rem);
+  --step-4: clamp(2.65rem, 7vw, 5.35rem);
+
+  --z-header: 50;
+  --z-toast: 100;
+  --z-cursor: 40;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --paper: 15 24 22;
+  --paper-2: 20 31 27;
+  --surface: 23 36 31;
+  --surface-2: 27 42 36;
+  --ink: 237 241 232;
+  --ink-soft: 213 224 215;
+  --muted: 160 175 166;
+  --line: 45 61 53;
+  --line-strong: 66 85 74;
+  --pine: 122 211 186;
+  --pine-strong: 158 231 208;
+  --pine-deep: 158 231 208;
+  --pine-soft: 26 56 49;
+  --on-pine: 5 28 24;
+  --amber: 224 168 96;
+  --amber-soft: 57 43 26;
+  --rust: 232 141 115;
+  --on-rust: 42 16 10;
+  --rust-soft: 58 33 27;
+  --sky: 150 194 209;
+  --shader-a: #082c27;
+  --shader-b: #126355;
+  --shader-c: #8d5a2c;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-2: 0 12px 28px -18px rgb(0 0 0 / 0.7);
+  --shadow-3: 0 28px 64px -32px rgb(0 0 0 / 0.85);
+}

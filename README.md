@@ -1,120 +1,184 @@
 # CURA
 
-CURA is a personal safety companion with scheduled check-ins, on-device
-sound alerts for impacts and scream-like sounds, a private check-in calendar, emergency contact details,
-and an optional digital helper.
+CURA is a personal safety companion for living alone. It runs as a Java web
+server with a browser interface: accounts, a daily schedule, routine check-ins,
+on-device sound alerts, emergency contacts, a private history calendar,
+resources, and an optional digital helper.
 
-## Setup
+The website is a preview. It has a waitlist page and a download button for the
+Android app. The app is a small Java shell that opens the same CURA interface on
+the server, so one account works in the browser and on the phone.
 
-Use Python 3.10 or newer. From the repository root, install the project
-dependencies and start the Flet app:
+The server and all business logic are Java 21. The interface is HTML, CSS and
+browser JavaScript, because a browser cannot run Java directly.
 
-```powershell
-python -m pip install -r requirements.txt
-python -m src.ui
+## Requirements
+
+- Java 21 (JDK, not just the JRE)
+- A current Chrome, Edge, Firefox or Safari
+- A microphone for sound monitoring
+- Git Bash, WSL, macOS or Linux for the `.sh` scripts
+
+No Maven, Gradle, Node or Python installation is needed to run CURA.
+`tools/MakeShare.java` is optional and only regenerates the social image.
+
+The APK build needs the Android SDK (build-tools 35 and platform 34) and
+Python 3. It uses `aapt2`, `d8`, `zipalign` and `apksigner` directly, so Gradle
+is not needed.
+
+## Run
+
+From the repository root:
+
+```bash
+./build.sh
+./run.sh
 ```
 
-Allow microphone access when prompted. New accounts open directly into CURA
-after a short feature walkthrough; setting a daily schedule is optional and can
-be done later. CURA keeps you signed in on this device until you choose Log
-out. Logging out stops monitoring and scheduled check-ins.
+Open <http://127.0.0.1:8080/>. Create an account, then set a wake-up and
+bedtime in Settings.
 
-## How it works
+On localhost, an open tab reloads by itself when a file in `web/` changes. This
+is a development convenience only, and the server ignores it for non-local
+requests.
 
-- Create an account and start using CURA immediately, or sign in to an existing
-  account. The first session includes a skippable feature walkthrough.
-- Set wake-up and bedtime times from the dashboard whenever you're ready.
-- Routine check-ins are prompted about once per hour during the configured
-  waking window, starting one hour after sign-in and schedule setup. Overnight
-  schedules are supported.
-- Loud sound detection opens a dedicated sound-alert screen; scheduled
-  check-ins use a separate routine check-up screen.
-- The Home tab explains what each feature does. The History tab shows a
-  calendar of check-ins you acknowledged, stored with your account on-device.
-- Audio is analyzed locally with Google's YAMNet audio event model and short
-  term level checks. CURA does not record audio or transcribe speech. The model
-  can miss events or misclassify sounds, and phone microphones vary; validate
-  alert behavior on the devices where CURA will be used. When a user taps “I need help” on a routine or sound
-  alert, CURA requests Android SMS permission if needed, then sends the prepared
-  message to the saved emergency contacts after the user taps the help button.
-  The mobile carrier may charge for SMS. Automatic SMS requires the Android
-  build; desktop builds cannot send SMS.
-- Account details, schedule times, and preferences are stored locally in
-  `%LOCALAPPDATA%\CURA\users.json` on Windows. On other systems, the default
-  location is `~/.local/share/CURA/users.json`.
-- On Android, account data is stored under CURA's writable app data directory.
-- Replace `src/assets/logo-light.png` and `src/assets/logo-dark.png` with your
-  light-background and dark-background logo images. The app uses the matching
-  image for in-app branding. `src/assets/icon_android.png` is the Android
-  launcher icon source; rebuild the APK after changing it.
-- CURA follows the device's system light/dark appearance.
-- The digital helper calls CURA's shared Flask API. The Groq API key belongs
-  only on the API server; desktop clients must not be given this secret.
+Run on another port with either form:
 
-## Shared AI service
-
-The `render.yaml` Blueprint config deploys `src/app.py` as a Flask WSGI service
-over HTTPS at `https://cura-assistant-api.onrender.com`. In the Render
-dashboard, enter `GROQ_API_KEY` as a secret/environment value for the
-`cura-assistant-api` service; never commit or distribute credentials. The desktop app defaults to this
-shared endpoint, so distributed builds do not need a separate `CURA_API_URL`
-setting. Set `CURA_API_URL` only to override the endpoint, such as when testing
-against a local API. Users then share the endpoint and do not need a Groq key
-of their own. The app sends chat requests to `/assistant/chat`. Help messages
-use Android's SMS app and do not use the shared API.
-
-Emergency contact numbers must use international E.164 format, including the
-leading `+` and country code (for example, `+14155550123`). Users can edit both
-numbers under Settings.
-
-For local development, install API dependencies with
-`python -m pip install -r requirements-api.txt`. Run the API and desktop app in
-separate PowerShell
-terminals:
-
-```powershell
-# API terminal (set a real key locally; never commit it)
-$env:GROQ_API_KEY = "your-groq-key"
-python -m src.app
+```bash
+./run.sh 9000
+PORT=9000 ./run.sh
 ```
 
-```powershell
-# Desktop terminal
-$env:CURA_API_URL = "http://127.0.0.1:5001"
-python -m src.ui
+### Environment variables
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `8080` | HTTP port |
+| `CURA_HOST` | `127.0.0.1` | Bind address. Use `0.0.0.0` behind a trusted proxy. |
+| `CURA_DATA_DIR` | `data` | Folder for `users.json` and the session key |
+| `CURA_WEB_DIR` | `web` | Folder with the built interface |
+| `GROQ_API_KEY` | empty | Enables the digital helper. Without it, the helper shows a clear unavailable message. |
+| `CURA_MODEL` | `openai/gpt-oss-20b` | Model sent to the compatible AI endpoint |
+| `CURA_GROQ_URL` | `https://api.groq.com/openai/v1` | OpenAI-compatible base URL |
+| `CURA_SESSION_SECRET` | generated | At least 32 characters. Otherwise a random key is created in the data directory. |
+
+Run the server from the repository root so the default `web` folder is found.
+Close the tab or stop the process to stop all scheduled behaviour; nothing runs
+in the background.
+
+## The preview site and the app
+
+The landing page is a preview, not the product. It has two calls to action:
+
+- **Download app** sends `web/download/cura.apk`.
+- **Join the waitlist** opens `/waitlist`, which takes an email address.
+
+The APK opens the CURA server in a WebView. On first launch it asks for the
+server address and remembers it. Change it later from the menu item **Server
+address**. The app asks for microphone permission only when you start sound
+monitoring, and it sends `sms:` and `tel:` links to the phone's own apps.
+
+Build the APK:
+
+```bash
+bash android/build-apk.sh
 ```
 
-The chat endpoint limits request sizes and allows at most 10 requests per
-client IP per minute per server process. For a multi-worker or public
-deployment, also enable provider spending limits and a shared rate limiter at
-the hosting platform or gateway.
+The script writes `web/download/cura.apk` and signs it with a key in
+`build/android/cura.jks`. Set `CURA_APP_URL` to change the default server
+address that the app shows on first launch:
 
-## Android APK
-
-Build a sideloadable Android APK from the repository root with:
-
-```powershell
-flet build apk --output dist --yes --android-adaptive-icon-background "#0C5B52"
+```bash
+CURA_APP_URL=https://cura.example.com bash android/build-apk.sh
 ```
 
-The first build installs the Flutter and Android build tools if they are
-missing. Flet reads Android-specific dependencies and app settings from
-`pyproject.toml`; the native microphone/notification bridge is in
-`android/flet_cura_android`.
+Keep the signing key. A new key means the phone must uninstall the old app
+before it can install the new one.
 
-On first use, grant CURA microphone and notification permissions. While
-monitoring is enabled, Android shows an ongoing notification for microphone
-access. Loud sounds trigger a separate sound-alert notification/screen.
-Scheduled check-ins use Android local notifications and follow the configured
-wake/bed window, including overnight schedules. Android may defer these
-notifications while the device is in Doze mode; they are not guaranteed to
-arrive exactly on the hour. Reopen CURA after a device restart to resume
-microphone monitoring.
+## What is included
+
+- **Accounts.** Username and password, PBKDF2 password hashes, signed
+  HttpOnly session cookies valid for 30 days.
+- **Schedule.** Wake-up and bedtime, including overnight windows. Routine
+  check-ins are due about once an hour inside that window, starting an hour
+  after sign-in.
+- **Check-ins.** The open tab polls the server every 30 seconds. A due check-in
+  opens a question; "I'm doing okay" records it. Ignoring or closing it lets it
+  return later.
+- **Sound alerts.** The browser measures level only. A very loud room opens a
+  sound check-in. Audio is never recorded, stored, transcribed or uploaded.
+  This only works while the tab is open and requires HTTPS or localhost.
+- **Emergency contacts.** Two E.164 contacts. "I need help" prepares a message
+  and opens the device's SMS app with a `sms:` link. You review and press send.
+  CURA never sends a message on its own.
+- **History.** A private calendar of answered check-ins. The report is kept in
+  the account record and is only readable after sign-in.
+- **Resources.** Links to public guidance on isolation, loneliness and staying
+  connected. They open in a new tab.
+- **Digital helper.** An optional proxy to an OpenAI-compatible chat endpoint.
+  The API key stays on the server. The helper explains CURA and nearby care; it
+  is not a crisis line and cannot send help.
+- **Interface.** Responsive landing site and app, light and dark themes, native
+  dialogs, keyboard focus handling, reduced-motion support, no external fonts
+  or trackers, and a local GSAP copy for the landing motion.
+
+## Limits and safety
+
+CURA is not an emergency service, an alarm service or a medical device. It
+cannot call anyone, send messages, or monitor a device in the background. If
+someone is in danger, they should contact local emergency services.
+
+Sound detection uses level and peak thresholds, not speech recognition or a
+sound-classification model. Microphones and rooms vary; test it once where CURA
+will be used. Browser autoplay and microphone rules can vary by browser and
+platform.
+
+## Data and security
+
+Runtime files live in `data/` by default:
+
+- `users.json` holds accounts, schedule times, contacts and history.
+- `waitlist.json` holds the waitlist emails and the time each one arrived.
+- `session.key` holds the random session-signing key.
+
+Keep the data directory private and back it up. It is ignored by Git.
+
+The server sets a strict Content Security Policy, `HttpOnly` and `SameSite=Lax`
+cookies, `Secure` when the request is HTTPS, a 32 KB request limit, login and
+assistant rate limits, an origin check for state-changing requests, and
+`no-cache` headers for the interface files. Passwords use PBKDF2-HMAC-SHA256
+with 310,000 iterations. Never put `GROQ_API_KEY` in the browser.
+
+The site derives its canonical URL from `X-Forwarded-Proto` and the `Host`
+header. Put it behind an HTTPS reverse proxy for microphone access outside
+localhost. Set `CURA_HOST=0.0.0.0` only when the proxy or network is trusted.
 
 ## Tests
 
-Run the regression tests from the repository root:
+```bash
+./test.sh
+```
 
-```powershell
-python -m unittest discover -s tests -v
+This compiles the Java sources and runs the regression checks. The suite covers
+JSON handling, password hashing, schedule and due-time logic, cookies, request
+limits, the waitlist and rate limiting. It prints `All 81 checks passed.` when
+complete.
+
+## Project layout
+
+```
+server/src/app/   Java server: HTTP, storage, logic, sessions, waitlist, tests
+web/              HTML, CSS, browser modules, local GSAP, icons and social image
+web/download/     The signed APK that the download button serves
+android/          Android shell: manifest, resources, activity, APK build script
+tools/            Optional Java share-image generator
+build.sh          Compile the Java server
+test.sh           Compile and run the checks
+run.sh            Compile and start the server
+```
+
+To rebuild the 1200×630 share image:
+
+```bash
+java tools/MakeShare.java
 ```

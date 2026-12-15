@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CURA — A quiet safety net for living alone</title>
+  <meta name="description" content="CURA checks in during your waking hours and asks if you are safe after a loud sound. Audio is analysed on your device and never recorded or uploaded.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <link rel="canonical" href="{{CANONICAL}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CURA">
+  <meta property="og:title" content="CURA — A quiet safety net for living alone">
+  <meta property="og:description" content="Routine check-ins, on-device sound alerts and two emergency contacts. Nothing is recorded.">
+  <meta property="og:url" content="{{CANONICAL}}">
+  <meta property="og:image" content="{{CANONICAL}}share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CURA — A quiet safety net for living alone">
+  <meta name="twitter:description" content="Routine check-ins, on-device sound alerts and two emergency contacts. Nothing is recorded.">
+  <meta name="twitter:image" content="{{CANONICAL}}share.png">
+  <meta name="theme-color" content="#F5F2EA">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/landing.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/motion.css">
+  <script src="/js/theme-boot.js"></script>
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/vendor/ScrollToPlugin.min.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="#top" aria-label="CURA home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#mark"/></svg></span>
+      <span class="brand-word">CURA</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#product">The app</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+    <div class="head-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn btn-quiet head-login" href="/waitlist">Join the waitlist</a>
+      <a class="btn btn-primary head-cta" href="/download/cura.apk" download>Download app</a>
+      <button class="icon-btn menu-btn" type="button" data-open-site-menu aria-expanded="false" aria-controls="site-menu" aria-label="Open menu">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- CURA · software. Warm paper, pine and amber. Hero: a live check-in card over one shader ground. Moment: a pinned three-step story. -->
+  <div id="landing">
+    <div id="top" class="anchor"></div>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Personal safety companion</p>
+          <h1 id="hero-title">A <em>quiet</em> safety net for living on your own.</h1>
+          <p class="lede">CURA checks in during your waking hours. It notices a very loud sound and asks if you are safe. Audio is analysed on your device. It is never recorded, saved or uploaded.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg magnet" href="/download/cura.apk" download>
+              Download the app
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+            <a class="btn btn-quiet btn-lg" href="/waitlist">Join the waitlist</a>
+          </div>
+          <p class="small hero-note">This page is a preview. The full app runs on your phone.</p>
+          <dl class="hero-facts">
+            <div>
+              <dt>Routine</dt>
+              <dd>One check-in an hour while you are awake</dd>
+            </div>
+            <div>
+              <dt>Sound</dt>
+              <dd>Level only. No recording, no speech</dd>
+            </div>
+            <div>
+              <dt>People</dt>
+              <dd>Two emergency contacts, one tap away</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <div class="signal-frame" data-signal-frame>
+            <canvas class="shader" data-shader aria-hidden="true"></canvas>
+            <div class="signal-glow" aria-hidden="true"></div>
+            <div class="checkin-preview glass" data-spotlight>
+              <div class="preview-head">
+                <span class="mini-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#mark"/></svg></span>
+                <div>
+                  <p class="preview-kicker">CURA check-in</p>
+                  <p class="small">A quick moment for you</p>
+                </div>
+                <span class="badge">Preview</span>
+              </div>
+              <p class="preview-title">Hi, Ada.<br>How are you doing?</p>
+              <p class="small preview-body">Take a second to let us know you are safe. Nothing is sent unless you tap help.</p>
+              <div class="preview-actions" aria-hidden="true">
+                <span class="mock-btn mock-btn-primary">
+                  <svg class="icon"><use href="#i-check-circle"/></svg>
+                  I'm doing okay
+                </span>
+                <span class="mock-btn mock-btn-alert">
+                  <svg class="icon"><use href="#i-alert"/></svg>
+                  I need help
+                </span>
+              </div>
+              <div class="preview-foot">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Check-in window 07:00–22:00</span>
+                <span class="preview-live"><span class="live-dot" aria-hidden="true"></span>Open now</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">Three quiet steps. No dashboard to watch.</h2>
+        </header>
+
+        <div class="story" data-story>
+          <div class="story-pin">
+            <div class="story-rail" aria-hidden="true"><span class="story-fill" data-story-fill></span></div>
+            <div class="story-panels" data-story-panels>
+              <article class="story-panel" data-story-panel>
+                <p class="step-number">01</p>
+                <h3>Set your window.</h3>
+                <p class="story-copy">Choose when you are usually awake. CURA only checks in inside that window. Overnight hours work too.</p>
+                <div class="mini-schedule" aria-hidden="true">
+                  <div><span class="mini-icon"><svg class="icon"><use href="#i-sun"/></svg></span><span>Wake up</span><strong>07:00</strong></div>
+                  <div><span class="mini-icon"><svg class="icon"><use href="#i-moon"/></svg></span><span>Bedtime</span><strong>22:00</strong></div>
+                </div>
+              </article>
+              <article class="story-panel" data-story-panel>
+                <p class="step-number">02</p>
+                <h3>One check-in an hour.</h3>
+                <p class="story-copy">About once an hour, CURA asks a simple question in the app. The first check-in comes an hour after you sign in.</p>
+                <div class="mini-prompt" aria-hidden="true">
+                  <span class="mini-mark"><svg viewBox="0 0 32 32"><use href="#mark"/></svg></span>
+                  <div><strong>CURA check-in</strong><span>How are you doing?</span></div>
+                  <span class="mini-time">Now</span>
+                </div>
+              </article>
+              <article class="story-panel" data-story-panel>
+                <p class="step-number">03</p>
+                <h3>Answer, or ask for help.</h3>
+                <p class="story-copy">Tap “I'm doing okay”, or tap help. CURA prepares a message for your emergency contacts and opens your SMS app with it.</p>
+                <div class="mini-actions" aria-hidden="true">
+                  <span class="mock-btn mock-btn-primary">I'm doing okay</span>
+                  <span class="mock-btn mock-btn-alert">I need help</span>
+                </div>
+                <p class="small note-line">You press send. CURA never messages anyone on its own.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="product" class="product" aria-labelledby="product-title">
+      <div class="wrap">
+        <header class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">The app</p>
+            <h2 id="product-title">Small surfaces. Useful detail.</h2>
+          </div>
+          <p class="section-aside">Every card below is a real part of CURA, not a placeholder. This page is the preview; the app itself runs on your phone.</p>
+        </header>
+
+        <div class="bento">
+          <article class="bento-card bento-card--wide">
+            <p class="card-label">Your day</p>
+            <h3>Your waking hours, in one line.</h3>
+            <div class="day-line" aria-hidden="true">
+              <div class="day-times"><span>07:00</span><span>22:00</span></div>
+              <div class="day-track"><span class="day-fill"></span><span class="day-now"></span></div>
+              <p class="small">Routine check-ins run inside this window, about once an hour.</p>
+            </div>
+            <div class="day-tags">
+              <span class="tag"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Wake-up 07:00</span>
+              <span class="tag"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Bedtime 22:00</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <p class="card-label">History</p>
+            <h3>A private record you can read.</h3>
+            <div class="mini-calendar" aria-hidden="true">
+              <span class="mc-head">M</span><span class="mc-head">T</span><span class="mc-head">W</span><span class="mc-head">T</span><span class="mc-head">F</span><span class="mc-head">S</span><span class="mc-head">S</span>
+              <span></span><span></span><span></span><span class="mc-day">1</span><span class="mc-day">2</span><span class="mc-day mc-on">3</span><span class="mc-day">4</span>
+              <span class="mc-day">5</span><span class="mc-day mc-on">6</span><span class="mc-day">7</span><span class="mc-day">8</span><span class="mc-day mc-on">9</span><span class="mc-day">10</span><span class="mc-day">11</span>
+              <span class="mc-day">12</span><span class="mc-day">13</span><span class="mc-day">14</span><span class="mc-day">15</span><span class="mc-day">16</span><span class="mc-day">17</span><span class="mc-day">18</span>
+            </div>
+            <p class="small">Filled days hold a check-in you answered. Nothing is shared.</p>
+          </article>
+
+          <article class="bento-card bento-card--sound">
+            <p class="card-label">Sound</p>
+            <h3>A loud sound. One gentle question.</h3>
+            <div class="meter-demo" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span class="meter-threshold"></span>
+            </div>
+            <p class="small">CURA measures levels in your browser tab. It cannot listen when the tab is closed.</p>
+          </article>
+
+          <article class="bento-card">
+            <p class="card-label">Help</p>
+            <h3>Two people, one tap.</h3>
+            <div class="contact-chips" aria-hidden="true">
+              <span class="contact-chip"><svg class="icon"><use href="#i-user"/></svg>Contact 1</span>
+              <span class="contact-chip"><svg class="icon"><use href="#i-user"/></svg>Contact 2</span>
+            </div>
+            <p class="small">CURA opens your messaging app with a prepared message. You review it and press send. Carrier charges may apply.</p>
+          </article>
+
+          <article class="bento-card bento-card--chat">
+            <p class="card-label">Digital helper</p>
+            <h3>A helper with limits.</h3>
+            <div class="mini-chat" aria-hidden="true">
+              <p class="mini-bubble mini-bubble--user">How do check-ins work?</p>
+              <p class="mini-bubble">CURA asks once an hour in your waking window. You can change the times in Settings.</p>
+            </div>
+            <p class="small">The helper explains CURA and nearby care. It is not a crisis line and cannot send help.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="get" class="get-app" aria-labelledby="get-title">
+      <div class="wrap get-grid">
+        <div class="get-copy">
+          <p class="eyebrow">Get the app</p>
+          <h2 id="get-title">CURA lives on your phone.</h2>
+          <p class="lede">This page is a preview. The Android app holds your schedule, your two contacts and your check-in history. It opens the same account you make here.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="/download/cura.apk" download>
+              Download for Android
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+            <a class="btn btn-quiet btn-lg" href="/waitlist">Join the waitlist</a>
+          </div>
+          <ul class="get-facts">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Android 8 or newer</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Small download, no ads</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>iPhone: join the waitlist</li>
+          </ul>
+        </div>
+        <div class="get-visual" aria-hidden="true">
+          <div class="phone">
+            <span class="phone-notch"></span>
+            <div class="phone-screen">
+              <div class="phone-head">
+                <span class="mini-mark"><svg viewBox="0 0 32 32"><use href="#mark"/></svg></span>
+                <span class="phone-time">9:41</span>
+              </div>
+              <p class="phone-kicker">CURA check-in</p>
+              <p class="phone-title">Hi, Ada.<br>How are you doing?</p>
+              <div class="phone-actions">
+                <span class="mock-btn mock-btn-primary">I'm doing okay</span>
+                <span class="mock-btn mock-btn-alert">I need help</span>
+              </div>
+              <div class="phone-foot"><span class="live-dot"></span>Open now</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" class="privacy" aria-labelledby="privacy-title">
+      <div class="wrap privacy-grid">
+        <div>
+          <p class="eyebrow eyebrow--light">Privacy</p>
+          <h2 id="privacy-title">The microphone is a sensor, not a recorder.</h2>
+          <p class="privacy-lede">CURA measures how loud your room is. It does not keep the audio, identify a sound or read speech. Close the tab and the microphone stops.</p>
+          <ul class="privacy-list">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg><span><strong>On-device only.</strong> The level is calculated in this browser. Audio never reaches the server.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span><strong>Nothing recorded.</strong> No clips, no transcripts, no saved waveform.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Accounts stay yours.</strong> Passwords are hashed. Contacts are visible only to you.</span></li>
+          </ul>
+        </div>
+        <figure class="signal-diagram">
+          <svg viewBox="0 0 520 360" role="img" aria-labelledby="signal-title signal-desc">
+            <title id="signal-title">Sound stays on the device</title>
+            <desc id="signal-desc">A microphone feeds a local level meter. Only a question reaches the screen. No audio leaves the device.</desc>
+            <defs>
+              <filter id="soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <g class="diagram-nodes">
+              <circle cx="86" cy="180" r="44" class="diagram-ring"/>
+              <path d="M86 164v26a10 10 0 0 0 20 0v-26" class="diagram-icon"/>
+              <path d="M78 192a16 16 0 0 0 32 0M94 208v8" class="diagram-icon"/>
+              <rect x="212" y="126" width="108" height="108" rx="22" class="diagram-ring"/>
+              <path d="M236 196v-12M250 196v-28M264 196v-46M278 196v-34M292 196v-18" class="diagram-bars"/>
+              <rect x="402" y="140" width="72" height="80" rx="16" class="diagram-ring"/>
+              <path d="M426 180l8 8 16-20" class="diagram-check"/>
+            </g>
+            <path class="diagram-path draw-path" d="M132 180H208" pathLength="1"/>
+            <path class="diagram-path draw-path" d="M322 180H398" pathLength="1"/>
+            <text x="86" y="258" class="diagram-label" text-anchor="middle">Microphone</text>
+            <text x="266" y="258" class="diagram-label" text-anchor="middle">This browser</text>
+            <text x="438" y="258" class="diagram-label" text-anchor="middle">A question</text>
+            <path class="diagram-blocked" d="M170 204v18M158 213h24" />
+            <text x="86" y="318" class="diagram-note" text-anchor="middle">No audio leaves this box</text>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="wrap closing-grid">
+        <div>
+          <p class="eyebrow eyebrow--light">Start tonight</p>
+          <h2 id="closing-title">Peace of mind, without being watched.</h2>
+          <p class="closing-copy">One account, one schedule, two contacts. Set it up in a minute and close the tab when you are done. CURA never runs in the background.</p>
+          <a class="btn btn-light btn-lg" href="/download/cura.apk" download>
+            Download the app
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+          <p class="small closing-note">Android 8 or newer. On iPhone, join the waitlist.</p>
+        </div>
+        <ul class="closing-facts">
+          <li><strong>No card.</strong> Create an account with a username and password.</li>
+          <li><strong>No recording.</strong> The microphone analyses levels in the tab.</li>
+          <li><strong>No false promise.</strong> CURA is not a monitored alarm service.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <div id="app-root" class="app" hidden>
+    <div class="app-shell">
+      <aside class="rail" aria-label="CURA app">
+        <a class="brand brand--rail" href="#/overview" data-app-home>
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#mark"/></svg></span>
+          <span class="brand-word">CURA</span>
+        </a>
+        <div class="rail-user">
+          <span class="avatar" data-avatar aria-hidden="true">C</span>
+          <div class="rail-user-text">
+            <p class="rail-name" data-rail-name>Signed in</p>
+            <p class="small">Private to this account</p>
+          </div>
+        </div>
+        <nav class="rail-nav" aria-label="App" data-rail-nav>
+          <button class="nav-item" type="button" data-view="overview" aria-current="page">
+            <svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Overview</span>
+          </button>
+          <button class="nav-item" type="button" data-view="history">
+            <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span>
+          </button>
+          <button class="nav-item" type="button" data-view="resources">
+            <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Resources</span>
+          </button>
+          <button class="nav-item" type="button" data-view="helper">
+            <svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><span>Helper</span>
+          </button>
+          <button class="nav-item" type="button" data-view="settings">
+            <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span>
+          </button>
+        </nav>
+        <div class="rail-foot">
+          <p class="small rail-note">CURA checks in only while this tab is open.</p>
+          <button class="btn btn-quiet btn-block" type="button" data-logout>
+            <svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Log out
+          </button>
+        </div>
+      </aside>
+
+      <div class="app-body">
+        <header class="app-bar">
+          <button class="icon-btn app-menu-btn" type="button" data-open-app-menu aria-expanded="false" aria-controls="app-menu" aria-label="Open app menu">
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+          </button>
+          <p class="app-bar-title" data-view-title>Overview</p>
+          <span class="status-chip" data-status-chip><span class="status-dot" aria-hidden="true"></span><span data-status-text>Monitoring off</span></span>
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+          </button>
+        </header>
+        <div class="app-content" id="view" tabindex="-1">
+          <div class="skeleton-stack" aria-hidden="true">
+            <div class="skeleton skeleton--title"></div>
+            <div class="skeleton skeleton--card"></div>
+            <div class="skeleton skeleton--card"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-grid">
+    <div>
+      <a class="brand" href="#top" aria-label="CURA home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#mark"/></svg></span>
+        <span class="brand-word">CURA</span>
+      </a>
+      <p class="small foot-note">A calmer way to live alone. Built with restraint.</p>
+    </div>
+    <nav aria-label="Footer">
+      <p class="foot-title">Explore</p>
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#product">The app</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="/waitlist">Join the waitlist</a></li>
+        <li><a href="/download/cura.apk" download>Download the app</a></li>
+        <li><button class="link-btn" type="button" data-open-auth="login">Sign in</button></li>
+      </ul>
+    </nav>
+    <div class="foot-warning">
+      <p class="foot-title">Important</p>
+      <p class="small">CURA is not an emergency service and cannot call anyone for you. If you are in danger, contact your local emergency number now.</p>
+    </div>
+  </div>
+  <div class="wrap foot-base">
+    <p class="small">© 2026 CURA</p>
+    <p class="small">No tracking. No ads. No audio kept.</p>
+  </div>
+</footer>
+
+<!-- Site menu, small screens -->
+<dialog id="site-menu" class="drawer" aria-labelledby="site-menu-title">
+  <div class="drawer-card">
+    <div class="drawer-head">
+      <h2 id="site-menu-title">Menu</h2>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Close menu">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <nav class="drawer-nav" aria-label="Site menu">
+      <a href="#how" data-close-dialog>How it works</a>
+      <a href="#product" data-close-dialog>The app</a>
+      <a href="#privacy" data-close-dialog>Privacy</a>
+    </nav>
+    <div class="drawer-actions">
+      <a class="btn btn-quiet" href="/waitlist" data-close-dialog>Join the waitlist</a>
+      <a class="btn btn-primary" href="/download/cura.apk" download>Download app</a>
+    </div>
+  </div>
+</dialog>
+
+<!-- App menu, small screens -->
+<dialog id="app-menu" class="drawer" aria-labelledby="app-menu-title">
+  <div class="drawer-card">
+    <div class="drawer-head">
+      <h2 id="app-menu-title">Your CURA</h2>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Close app menu">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="drawer-nav-slot" data-app-nav-slot></div>
+    <div class="drawer-actions">
+      <button class="btn btn-quiet" type="button" data-logout>
+        <svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Log out
+      </button>
+    </div>
+    <p class="small">CURA checks in only while this tab is open.</p>
+  </div>
+</dialog>
+
+<!-- Log in or create an account -->
+<dialog id="auth-dialog" class="modal" aria-labelledby="login-title">
+  <div class="modal-card">
+    <button class="icon-btn modal-close" type="button" data-close-dialog aria-label="Close dialog">
+      <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+    <div class="auth-tabs" role="tablist" aria-label="Account access">
+      <button class="auth-tab" type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login" data-auth-tab="login">Log in</button>
+      <button class="auth-tab" type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="panel-register" tabindex="-1" data-auth-tab="register">Create account</button>
+    </div>
+
+    <section class="auth-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+      <h2 id="login-title">Welcome back.</h2>
+      <p class="small">Your schedule and contacts are waiting. You stay signed in on this device for 30 days.</p>
+      <form id="login-form" class="form" novalidate>
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" spellcheck="false" aria-describedby="login-username-error">
+          <p class="field-error" id="login-username-error" data-error-for="username"></p>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="field-control">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" aria-describedby="login-password-error">
+            <button class="reveal-btn" type="button" data-reveal="login-password" aria-label="Show password" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+            </button>
+          </div>
+          <p class="field-error" id="login-password-error" data-error-for="password"></p>
+        </div>
+        <div class="form-status" id="login-status" role="status" aria-live="polite"></div>
+        <button class="btn btn-primary btn-block" type="submit">Log in</button>
+        <p class="form-alt">No account yet? <button class="link-btn" type="button" data-auth-tab="register">Create one</button></p>
+      </form>
+    </section>
+
+    <section class="auth-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden>
+      <h2 id="register-title">Create your CURA account.</h2>
+      <p class="small">This takes a minute. Emergency contacts are optional now and can be added later in Settings.</p>
+      <form id="register-form" class="form" novalidate>
+        <fieldset class="field-group">
+          <legend>Account</legend>
+          <div class="field">
+            <label for="reg-username">Username</label>
+            <input id="reg-username" name="username" type="text" autocomplete="username" spellcheck="false" aria-describedby="reg-username-hint reg-username-error">
+            <p class="field-hint" id="reg-username-hint">2 to 32 letters. No numbers or spaces.</p>
+            <p class="field-error" id="reg-username-error" data-error-for="username"></p>
+          </div>
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <div class="field-control">
+              <input id="reg-password" name="password" type="password" autocomplete="new-password" aria-describedby="reg-password-hint reg-password-error">
+              <button class="reveal-btn" type="button" data-reveal="reg-password" aria-label="Show password" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+              </button>
+            </div>
+            <p class="field-hint" id="reg-password-hint">At least 8 characters. A phrase is easier to remember.</p>
+            <p class="field-error" id="reg-password-error" data-error-for="password"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend>Contact details</legend>
+          <div class="field">
+            <label for="reg-email">Email <span class="optional">optional</span></label>
+            <input id="reg-email" name="email" type="email" autocomplete="email" aria-describedby="reg-email-error">
+            <p class="field-error" id="reg-email-error" data-error-for="email"></p>
+          </div>
+          <div class="field">
+            <label for="reg-phone">Phone <span class="optional">optional</span></label>
+            <input id="reg-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="reg-phone-hint reg-phone-error">
+            <p class="field-hint" id="reg-phone-hint">Digits only, with no spaces.</p>
+            <p class="field-error" id="reg-phone-error" data-error-for="phone"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend>Emergency contacts <span class="optional">optional</span></legend>
+          <div class="field">
+            <label for="reg-contact1">Contact 1</label>
+            <input id="reg-contact1" name="contact1" type="tel" inputmode="tel" aria-describedby="reg-contact1-hint reg-contact1-error">
+            <p class="field-hint" id="reg-contact1-hint">Include + and the country code, like +14155550123.</p>
+            <p class="field-error" id="reg-contact1-error" data-error-for="contact1"></p>
+          </div>
+          <div class="field">
+            <label for="reg-contact2">Contact 2</label>
+            <input id="reg-contact2" name="contact2" type="tel" inputmode="tel" aria-describedby="reg-contact2-error">
+            <p class="field-error" id="reg-contact2-error" data-error-for="contact2"></p>
+          </div>
+        </fieldset>
+
+        <div class="form-status" id="register-status" role="status" aria-live="polite"></div>
+        <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        <p class="form-alt">Already have an account? <button class="link-btn" type="button" data-auth-tab="login">Log in</button></p>
+      </form>
+    </section>
+  </div>
+</dialog>
+
+<!-- Routine or sound check-in -->
+<dialog id="checkin-dialog" class="modal checkin-modal" aria-labelledby="checkin-title">
+  <div class="modal-card">
+    <button class="icon-btn modal-close" type="button" data-close-dialog aria-label="Close check-in">
+      <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+    <div data-checkin-question>
+      <p class="eyebrow" id="checkin-kicker">CURA check-in</p>
+      <h2 id="checkin-title">How are you doing?</h2>
+      <p class="checkin-body" data-checkin-body>Take a second to let us know you are okay.</p>
+      <div class="checkin-actions">
+        <button class="btn btn-primary btn-lg" type="button" data-checkin-ok>
+          <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+          <span data-checkin-ok-label>I'm doing okay</span>
+        </button>
+        <button class="btn btn-alert btn-lg" type="button" data-checkin-help>
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+          I need help
+        </button>
+      </div>
+      <p class="small note-line">You can close this. CURA asks again in about an hour.</p>
+    </div>
+
+    <div data-checkin-help-panel hidden>
+      <p class="eyebrow eyebrow--alert">Help</p>
+      <h2 id="help-title">Reach the people you trust.</h2>
+      <p class="checkin-body">Your message is ready. Choose a contact to open your messaging app. You review it and press send.</p>
+      <div class="help-contacts" data-help-contacts></div>
+      <label class="sr-only" for="help-message">Prepared message</label>
+      <textarea id="help-message" class="help-message" rows="5" readonly data-help-message></textarea>
+      <div class="help-actions">
+        <button class="btn btn-quiet" type="button" data-copy-help>
+          <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy message
+        </button>
+        <button class="btn btn-primary" type="button" data-help-back>Back</button>
+      </div>
+      <p class="small note-line">CURA cannot send the message for you. Carrier charges may apply. If you are in immediate danger, call your local emergency number.</p>
+    </div>
+
+    <div class="form-status" data-checkin-status role="status" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<!-- Schedule editor -->
+<dialog id="schedule-dialog" class="modal" aria-labelledby="schedule-title">
+  <div class="modal-card">
+    <button class="icon-btn modal-close" type="button" data-close-dialog aria-label="Close schedule">
+      <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+    <p class="eyebrow">Daily schedule</p>
+    <h2 id="schedule-title">When are you usually awake?</h2>
+    <p class="small">CURA checks in about once an hour inside this window. Overnight hours work too.</p>
+    <form id="schedule-form" class="form" novalidate>
+      <div class="field">
+        <label for="schedule-wakeup">Wake-up time</label>
+        <input id="schedule-wakeup" name="wakeup" type="time" required aria-describedby="schedule-wakeup-error">
+        <p class="field-error" id="schedule-wakeup-error" data-error-for="wakeup"></p>
+      </div>
+      <div class="field">
+        <label for="schedule-bedtime">Bedtime</label>
+        <input id="schedule-bedtime" name="bedtime" type="time" required aria-describedby="schedule-bedtime-error">
+        <p class="field-error" id="schedule-bedtime-error" data-error-for="bedtime"></p>
+      </div>
+      <div class="form-status" id="schedule-status" role="status" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button class="btn btn-quiet" type="button" data-close-dialog>Cancel</button>
+        <button class="btn btn-primary" type="submit">Save schedule</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- First-run welcome -->
+<dialog id="welcome-dialog" class="modal welcome-modal" aria-label="Welcome to CURA">
+  <div class="modal-card">
+    <p class="eyebrow">Welcome to CURA</p>
+    <div class="welcome-slides" data-welcome-slides>
+      <article class="welcome-slide" data-welcome-slide>
+        <span class="welcome-icon" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span>
+        <h2 id="welcome-title">A check-in, once an hour.</h2>
+        <p>Choose your usual wake-up and bedtime. CURA asks how you are doing inside that window.</p>
+      </article>
+      <article class="welcome-slide" data-welcome-slide hidden>
+        <span class="welcome-icon" aria-hidden="true"><svg class="icon"><use href="#i-mic"/></svg></span>
+        <h2>A loud sound gets one question.</h2>
+        <p>Turn on sound monitoring and CURA asks if you are safe when the room gets very loud. It measures the level only.</p>
+      </article>
+      <article class="welcome-slide" data-welcome-slide hidden>
+        <span class="welcome-icon" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+        <h2>Your people and your record.</h2>
+        <p>Keep two emergency contacts handy, and read every check-in you answered in History.</p>
+      </article>
+      <article class="welcome-slide" data-welcome-slide hidden>
+        <span class="welcome-icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"/></svg></span>
+        <h2>You stay in control.</h2>
+        <p>Audio never leaves your browser. Close the tab and monitoring stops. CURA is not a monitored alarm service.</p>
+      </article>
+    </div>
+    <div class="welcome-foot">
+      <div class="welcome-dots" data-welcome-dots aria-hidden="true"></div>
+      <p class="small welcome-count" data-welcome-count>1 of 4</p>
+      <div class="welcome-actions">
+        <button class="btn btn-quiet" type="button" data-welcome-back disabled>Back</button>
+        <button class="link-btn" type="button" data-welcome-skip>Skip</button>
+        <button class="btn btn-primary" type="button" data-welcome-next>Next</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="mark" viewBox="0 0 32 32">
+    <rect width="32" height="32" rx="9" fill="#0F5C4E"/>
+    <path d="M16 7.5A8.5 8.5 0 1 0 24.5 16" fill="none" stroke="#F5F2EA" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="24.5" cy="16" r="2" fill="#E2B27A"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h3l2 4-2 1.5a12 12 0 0 0 5.5 5.5L16 12l4 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 6"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H6l-3 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2 2-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V22h-3v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-2-2 .1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H4v-3h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L5.3 9.2l2-2 .1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V6h3v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 2 2-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2v3h-.2a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A10.6 10.6 0 0 1 12 6c6.5 0 10 6 10 6a17.6 17.6 0 0 1-3.2 4M6.2 6.6C3.6 8.4 2 12 2 12s3.5 6 10 6a10.4 10.4 0 0 0 4.2-.9"/><path d="M9.9 10a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

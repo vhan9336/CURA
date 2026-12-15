@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="paper">#F5F2EA</color>
+  <color name="pine">#0F5C4E</color>
+  <color name="ink">#14231F</color>
+  <color name="muted">#5E6C65</color>
+  <color name="rust">#AB422C</color>
+  <color name="icon_bg">#0F5C4E</color>
+</resources>
