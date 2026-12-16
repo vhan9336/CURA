@@ -21,9 +21,6 @@
   --on-rust: 255 250 246;
   --rust-soft: 250 231 225;
   --sky: 52 102 122;
-  --shader-a: #0b3f37;
-  --shader-b: #157363;
-  --shader-c: #c58a4f;
 
   --shadow-1: 0 1px 2px rgb(20 35 31 / 0.06);
   --shadow-2: 0 12px 28px -18px rgb(20 35 31 / 0.32);
@@ -88,9 +85,6 @@ html.dark {
   --on-rust: 42 16 10;
   --rust-soft: 58 33 27;
   --sky: 150 194 209;
-  --shader-a: #082c27;
-  --shader-b: #126355;
-  --shader-c: #8d5a2c;
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
   --shadow-2: 0 12px 28px -18px rgb(0 0 0 / 0.7);

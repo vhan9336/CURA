@@ -1,100 +1,54 @@
-/* Only active after GSAP has set initial states. */
-html.motion .hero h1 em {
-  background-size: 200% 100%;
-  animation: word-drift 16s ease-in-out infinite alternate;
-}
+/* Motion layer: only active when JavaScript motion has started. */
 
-html.motion .story {
-  height: 280vh;
-}
-
-html.motion .story-pin {
-  position: sticky;
-  top: calc(var(--header-h) + 20px);
-  height: calc(100svh - var(--header-h) - 40px);
-  align-items: center;
-}
-
-html.motion .story-rail {
-  height: 72%;
-}
-
-html.motion .story-panels {
-  position: relative;
-  display: block;
-  height: 100%;
-}
-
-html.motion .story-panel {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  max-width: 600px;
-  min-height: 0;
-  padding: clamp(20px, 3vw, 32px);
-  translate: 0 -50%;
-}
-
-/* The check-in card follows the palette of the frame, not the page theme. */
-html.motion .checkin-preview {
-  transform: translate3d(0, 0, 0);
-}
-
-/* Cursor follower: decoration only, never covers inputs or dialogs. */
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: var(--z-cursor);
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
-  border: 1px solid rgb(var(--pine) / 0.55);
-  border-radius: 50%;
-  pointer-events: none;
+html.motion-ready [data-reveal] {
   opacity: 0;
-  transform: translate3d(-100px, -100px, 0);
+  transform: translateY(22px);
   transition:
-    width 160ms var(--ease),
-    height 160ms var(--ease),
-    margin 160ms var(--ease),
-    opacity 160ms var(--ease),
-    border-color 160ms var(--ease);
+    opacity 700ms var(--ease),
+    transform 700ms var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
 }
 
-.cursor-ring.is-visible {
+html.motion-ready [data-reveal].is-visible {
   opacity: 1;
+  transform: none;
 }
 
-.cursor-ring.is-link {
-  width: 42px;
-  height: 42px;
-  margin: -21px 0 0 -21px;
-  border-color: rgb(var(--amber) / 0.8);
-}
-
-html.app-mode .cursor-ring {
-  display: none;
-}
-
-@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .cursor-ring {
-    display: none;
+/* Pinned three-step story on desktop and large tablet. */
+@media (min-width: 900px) {
+  html.motion .story {
+    height: 310vh;
   }
-}
 
-/* The magnetic primary action is allowed to move 6px at most. */
-
-@keyframes word-drift {
-  from {
-    background-position: 0% 50%;
+  html.motion .story-pin {
+    position: sticky;
+    top: 82px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 16px;
+    height: calc(100svh - 94px);
+    align-items: stretch;
   }
-  to {
-    background-position: 100% 50%;
+
+  html.motion .story-panels {
+    position: relative;
+    display: block;
+    height: 100%;
+    min-height: 0;
+  }
+
+  html.motion .story-panel {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    align-items: center;
+    gap: clamp(24px, 4vw, 56px);
+    visibility: hidden;
+  }
+
+  html.motion .scene-stage {
+    height: clamp(360px, 50vh, 480px);
   }
 }
 
@@ -116,8 +70,10 @@ html.app-mode .cursor-ring {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.motion .hero h1 em {
-    animation: none;
+  html.motion-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   html.motion .story {
@@ -127,18 +83,16 @@ html.app-mode .cursor-ring {
   html.motion .story-pin {
     position: relative;
     top: auto;
-    height: auto;
-    align-items: stretch;
-  }
-
-  html.motion .story-rail {
+    display: grid;
+    grid-template-rows: auto auto;
     height: auto;
   }
 
   html.motion .story-panels {
-    height: auto;
+    position: static;
     display: grid;
-    gap: var(--s5);
+    height: auto;
+    gap: clamp(36px, 6vw, 64px);
   }
 
   html.motion .story-panel {
@@ -147,51 +101,12 @@ html.app-mode .cursor-ring {
     visibility: visible !important;
     opacity: 1 !important;
     transform: none !important;
-    translate: none;
-    max-width: none;
-    padding: clamp(20px, 3vw, 30px);
+    clip-path: none !important;
   }
 
   .draw-path {
     stroke-dasharray: none;
     stroke-dashoffset: 0;
     animation: none;
-  }
-}
-
-@media (max-width: 767px) {
-  html.motion .story {
-    height: auto;
-  }
-
-  html.motion .story-pin {
-    position: relative;
-    top: auto;
-    height: auto;
-    display: grid;
-    align-items: stretch;
-  }
-
-  html.motion .story-rail {
-    display: none;
-  }
-
-  html.motion .story-panels {
-    display: grid;
-    height: auto;
-    gap: var(--s5);
-  }
-
-  html.motion .story-panel {
-    position: relative;
-    inset: auto;
-    display: grid;
-    max-width: none;
-    min-height: 0;
-    padding: clamp(20px, 3vw, 30px);
-    translate: none;
-    visibility: visible;
-    opacity: 1;
-    transform: none;
   }
 }
