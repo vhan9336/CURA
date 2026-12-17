@@ -2,9 +2,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(900px 500px at 85% -10%, rgb(var(--pine) / 0.13), transparent 70%),
-    rgb(var(--paper));
+  background: rgb(var(--paper));
   color: rgb(var(--ink));
 }
 
@@ -109,9 +107,9 @@
   gap: 2px;
   margin-top: 20px;
   padding: 13px 14px;
-  border: 1px solid rgb(var(--amber) / 0.3);
+  border: 1px solid rgb(var(--line));
   border-radius: 12px;
-  background: rgb(var(--amber-soft));
+  background: rgb(var(--surface-2));
   color: rgb(var(--ink-soft));
 }
 
