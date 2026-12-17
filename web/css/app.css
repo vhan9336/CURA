@@ -245,7 +245,8 @@ html.app-hint #app-root[hidden] {
 .view-head h1 {
   margin-top: 5px;
   font-size: clamp(2rem, 4.2vw, 2.8rem);
-  letter-spacing: -0.025em;
+  font-weight: 500;
+  letter-spacing: -0.035em;
 }
 
 .view-head .small {
@@ -273,8 +274,8 @@ html.app-hint #app-root[hidden] {
 .panel {
   min-width: 0;
   padding: clamp(18px, 2.4vw, 24px);
-  border: 1px solid rgb(var(--line));
-  border-radius: var(--radius-surface);
+  border: 1px solid rgb(var(--line-strong) / 0.8);
+  border-radius: 24px;
   background: rgb(var(--surface));
   box-shadow: var(--shadow-1);
 }
@@ -283,21 +284,9 @@ html.app-hint #app-root[hidden] {
   position: relative;
   grid-column: span 8;
   overflow: hidden;
-  border-color: rgb(15 92 78 / 0.5);
-  background: linear-gradient(152deg, #0d4b40, #082f28 78%);
-  color: #f1f4ec;
-}
-
-.panel--status::after {
-  content: "";
-  position: absolute;
-  top: -40%;
-  right: -10%;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  pointer-events: none;
+  border-color: rgb(var(--line-strong));
+  background: rgb(var(--surface));
+  color: rgb(var(--ink));
 }
 
 .panel--side {
@@ -333,12 +322,38 @@ html.app-hint #app-root[hidden] {
   color: rgb(var(--muted));
 }
 
+.panel--status .panel-head {
+  margin-bottom: 8px;
+}
+
 .panel--status .panel-head h2 {
-  color: #f1f4ec;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-text);
+  font-size: 0.8rem;
+  font-weight: 450;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgb(var(--muted));
 }
 
 .panel--status .panel-head .icon {
-  color: rgb(241 244 236 / 0.55);
+  color: rgb(var(--muted));
+}
+
+.status-mark {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+.status-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .panel-link {
@@ -362,34 +377,36 @@ html.app-hint #app-root[hidden] {
 }
 
 .panel--status .panel-link {
-  color: rgb(241 244 236 / 0.85);
+  color: rgb(var(--ink-soft));
 }
 
 .status-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: rgb(159 214 197 / 0.8);
+  font-family: var(--font-text);
+  font-size: 0.8rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgb(var(--muted));
 }
 
 .status-headline {
-  max-width: 18ch;
-  margin-top: 10px;
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.4vw, 2.35rem);
-  font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
-  color: #f5f2e8;
+  max-width: 20ch;
+  margin-top: 0;
+  font-family: var(--font-text);
+  font-size: clamp(1.55rem, 3vw, 1.95rem);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  color: rgb(var(--ink));
+  text-wrap: balance;
 }
 
 .status-copy {
   max-width: 46ch;
-  margin-top: 10px;
-  color: rgb(241 244 236 / 0.72);
-  font-size: 0.9rem;
+  margin-top: 6px;
+  color: rgb(var(--muted));
+  font-size: 0.93rem;
+  line-height: 1.55;
 }
 
 .status-window {
@@ -402,17 +419,17 @@ html.app-hint #app-root[hidden] {
 .window-item {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
-  padding: 10px 11px;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.06);
+  padding: 11px 13px;
+  border: 1px solid rgb(var(--line-strong));
+  border-radius: 14px;
+  background: rgb(0 0 0);
 }
 
 .window-icon {
   display: inline-flex;
-  color: #a8dccb;
+  color: rgb(var(--muted));
 }
 
 .window-icon .icon {
@@ -422,20 +439,20 @@ html.app-hint #app-root[hidden] {
 
 .window-item div {
   display: grid;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
 .window-item span {
-  font-size: 0.68rem;
-  color: rgb(241 244 236 / 0.58);
+  font-size: 0.72rem;
+  color: rgb(var(--muted));
 }
 
 .window-item strong {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #f1f4ec;
+  font-family: var(--font-text);
+  font-size: 0.86rem;
+  font-weight: 550;
+  color: rgb(var(--ink));
 }
 
 .button-row {
@@ -445,21 +462,28 @@ html.app-hint #app-root[hidden] {
   margin-top: 20px;
 }
 
+.panel--status .btn {
+  min-height: 44px;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
 .btn-on-dark {
-  border-color: rgb(255 255 255 / 0.22);
-  background: rgb(255 255 255 / 0.06);
-  color: #f1f4ec;
+  border-color: rgb(var(--line-strong));
+  background: transparent;
+  color: rgb(var(--ink-soft));
 }
 
 .btn-on-dark:hover {
-  background: rgb(255 255 255 / 0.12);
-  border-color: rgb(255 255 255 / 0.34);
+  background: rgb(255 255 255 / 0.05);
+  border-color: rgb(var(--muted));
+  color: rgb(var(--ink));
 }
 
 .btn-on-dark[aria-pressed="true"] {
-  border-color: #9fd6c5;
-  background: rgb(159 214 197 / 0.16);
-  color: #d9f2e9;
+  border-color: rgb(var(--ink) / 0.5);
+  background: rgb(255 255 255 / 0.08);
+  color: rgb(var(--ink));
 }
 
 .status-note {
@@ -467,8 +491,8 @@ html.app-hint #app-root[hidden] {
   align-items: flex-start;
   gap: 8px;
   margin-top: 16px;
-  color: rgb(241 244 236 / 0.58);
-  font-size: 0.74rem;
+  color: rgb(var(--muted));
+  font-size: 0.76rem;
   line-height: 1.5;
 }
 
@@ -1590,30 +1614,128 @@ html.app-hint #app-root[hidden] {
   margin-top: 6px;
 }
 
-/* Check-in dialog */
-.checkin-modal .modal-card {
-  padding-top: 30px;
+/* Check-in dialog: matches the black live preview card. */
+.checkin-modal {
+  width: min(100% - 32px, 760px);
 }
 
-.checkin-modal h2 {
-  max-width: 16ch;
-  font-size: clamp(1.75rem, 4.4vw, 2.2rem);
+.checkin-modal .modal-card {
+  padding: 22px 24px 24px;
+  border-color: rgb(var(--line-strong));
+  border-radius: 24px;
+}
+
+.checkin-kicker {
+  padding-right: 40px;
+  gap: 8px;
+  font-family: var(--font-text);
+  font-size: 0.8rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgb(var(--muted));
+}
+
+.checkin-mark {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.checkin-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.checkin-modal #checkin-title,
+.checkin-modal #help-title {
+  max-width: 22ch;
+  margin-top: 22px;
+  padding-right: 28px;
+  font-family: var(--font-text);
+  font-size: clamp(1.55rem, 3.4vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  color: rgb(var(--ink));
+  text-wrap: balance;
 }
 
 .checkin-body {
-  margin-top: 10px;
-  color: rgb(var(--ink-soft));
-  font-size: 0.98rem;
+  max-width: 50ch;
+  margin-top: 6px;
+  color: rgb(var(--muted));
+  font-size: 0.93rem;
+  line-height: 1.55;
 }
 
 .checkin-actions {
-  display: grid;
-  gap: 9px;
-  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 30px;
 }
 
-.checkin-actions .btn {
-  width: 100%;
+.checkin-hint {
+  color: rgb(var(--muted));
+  font-size: 0.8rem;
+}
+
+.checkin-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.checkin-actions .btn-checkin {
+  width: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.btn-checkin.btn-primary {
+  border-color: rgb(var(--ink));
+  background: rgb(var(--ink));
+  color: rgb(var(--on-pine));
+}
+
+.btn-checkin.btn-primary:hover {
+  border-color: rgb(var(--pine-strong));
+  background: rgb(var(--pine-strong));
+  color: rgb(var(--on-pine));
+}
+
+.btn-checkin .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.btn-checkin.btn-quiet {
+  border-color: rgb(var(--line-strong));
+  background: transparent;
+  color: rgb(var(--ink-soft));
+}
+
+.btn-checkin.btn-quiet:hover {
+  border-color: rgb(var(--muted));
+  background: rgb(255 255 255 / 0.04);
+  color: rgb(var(--ink));
+}
+
+.checkin-modal .note-line {
+  margin-top: 24px;
+  color: rgb(var(--muted));
+  font-size: 0.76rem;
 }
 
 .help-contacts {
@@ -2634,6 +2756,16 @@ input[type="checkbox"] {
   line-height: 1.5;
 }
 
+.checkin-modal .help-contact,
+.checkin-modal .help-contact-card {
+  border-color: rgb(var(--line-strong) / 0.8);
+}
+
+.checkin-modal .help-contact-btn,
+.checkin-modal .help-actions .btn {
+  border-radius: var(--radius-pill);
+}
+
 /* Sound alert countdown */
 .sound-countdown {
   position: fixed;
@@ -2873,4 +3005,51 @@ input[type="checkbox"] {
   .helper-action {
     max-width: 100%;
   }
+}
+
+@media (max-width: 640px) {
+  .checkin-modal .modal-card {
+    padding: 18px 16px 20px;
+  }
+
+  .checkin-modal #checkin-title,
+  .checkin-modal #help-title {
+    margin-top: 18px;
+    padding-right: 20px;
+  }
+
+  .checkin-actions {
+    flex-wrap: wrap;
+  }
+
+  .checkin-hint {
+    display: none;
+  }
+
+  .checkin-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .checkin-actions .btn-checkin {
+    width: 100%;
+  }
+}
+
+/* Pill buttons across the signed-in app. */
+.app-mode .btn {
+  border-radius: var(--radius-pill);
+}
+
+.app-mode .btn-light {
+  border-color: rgb(var(--ink));
+  background: rgb(var(--ink));
+  color: rgb(var(--on-pine));
+  box-shadow: none;
+}
+
+.app-mode .btn-light:hover {
+  border-color: rgb(var(--pine-strong));
+  background: rgb(var(--pine-strong));
 }

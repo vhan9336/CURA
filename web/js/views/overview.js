@@ -69,6 +69,12 @@ function greeting() {
   return "Good evening";
 }
 
+function brandMark() {
+  const mark = svg("svg", { viewBox: "0 0 32 32", "aria-hidden": "true" });
+  mark.append(svg("use", { href: "#mark" }));
+  return el("span", { class: "mini-mark status-mark", "aria-hidden": "true" }, mark);
+}
+
 function windowItem(iconName, label, value) {
   return el(
     "div",
@@ -264,12 +270,12 @@ export async function render(ctx) {
   const grid = el("div", { class: "dash-grid" });
 
   const status = el("section", { class: "panel panel--status", "aria-labelledby": "status-title" });
-  const kicker = el("p", { class: "status-kicker" });
+  const kickerText = el("span", { class: "status-kicker-text" });
+  const statusTitle = el("h2", { id: "status-title", class: "status-kicker" }, brandMark(), kickerText);
   const headline = el("p", { class: "status-headline" });
   const copy = el("p", { class: "status-copy" });
   status.append(
-    el("div", { class: "panel-head" }, el("h2", { id: "status-title", text: "Right now" }), icon("shield")),
-    kicker,
+    el("div", { class: "panel-head" }, statusTitle, icon("shield")),
     headline,
     copy
   );
@@ -615,7 +621,7 @@ export async function render(ctx) {
   function refreshStatus() {
     monitored = isMonitoring();
     const current = statusFor(server, schedule, monitored);
-    kicker.textContent = current.kicker;
+    kickerText.textContent = current.kicker;
     headline.textContent = current.headline;
     copy.textContent = current.copy;
     monitorButton.setAttribute("aria-pressed", String(monitored));

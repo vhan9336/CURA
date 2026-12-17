@@ -429,10 +429,11 @@ export function openCheckin(nextKind = "routine", options = {}) {
     if (OK_LABEL) OK_LABEL.textContent = "I'm okay";
     if (NOTE) NOTE.textContent = "If you are in danger, tap I need help below. CURA cannot call anyone for you.";
   } else {
+    const name = state.user?.name || "";
     if (KICKER) KICKER.textContent = "CURA check-in";
-    if (TITLE) TITLE.textContent = "How are you doing?";
-    if (BODY) BODY.textContent = "Take a second to let us know you are okay.";
-    if (OK_LABEL) OK_LABEL.textContent = "I'm doing okay";
+    if (TITLE) TITLE.textContent = name ? `Hi, ${name}. How are you doing?` : "How are you doing?";
+    if (BODY) BODY.textContent = "Take a second to say you are safe.";
+    if (OK_LABEL) OK_LABEL.textContent = "I'm okay";
     if (NOTE) NOTE.textContent = "You can close this. CURA asks again soon if you do not answer.";
   }
 

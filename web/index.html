@@ -70,7 +70,7 @@
       <a href="#privacy" data-nav-link>Privacy</a>
     </nav>
     <div class="head-actions">
-      <a class="btn head-cta" href="/waitlist">
+      <a class="btn head-cta glow-ring" href="/waitlist">
         Join waitlist
         <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
       </a>
@@ -91,7 +91,7 @@
         <h1 id="hero-title">Quiet check-ins for living alone.</h1>
         <p class="lede">One tap says you are okay. Missed check-ins and loud sounds email the people you trust. Audio never leaves your device.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-hero" href="/waitlist">
+          <a class="btn btn-primary btn-hero glow-ring" href="/waitlist">
             Join waitlist
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
           </a>
@@ -218,7 +218,7 @@
         <h2 id="closing-title">Quiet by default. There when it counts.</h2>
         <p class="closing-copy">One account, one schedule, two trusted contacts. Join the waitlist and we will email you when CURA is ready.</p>
         <div class="closing-actions">
-          <a class="btn btn-primary btn-hero" href="/waitlist">
+          <a class="btn btn-primary btn-hero glow-ring" href="/waitlist">
             Join waitlist
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
           </a>
@@ -333,7 +333,7 @@
       <a href="#privacy" data-close-dialog>Privacy</a>
     </nav>
     <div class="drawer-actions">
-      <a class="btn btn-primary" href="/waitlist" data-close-dialog>Join waitlist</a>
+      <a class="btn btn-primary glow-ring" href="/waitlist" data-close-dialog>Join waitlist</a>
     </div>
   </div>
 </dialog>
@@ -507,18 +507,21 @@
       <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
     </button>
     <div data-checkin-question>
-      <p class="eyebrow" id="checkin-kicker">CURA check-in</p>
+      <p class="eyebrow checkin-kicker">
+        <span class="mini-mark checkin-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#mark"/></svg></span>
+        <span id="checkin-kicker">CURA check-in</span>
+      </p>
       <h2 id="checkin-title">How are you doing?</h2>
-      <p class="checkin-body" data-checkin-body>Take a second to let us know you are okay.</p>
+      <p class="checkin-body" data-checkin-body>Take a second to say you are safe.</p>
       <div class="checkin-actions">
-        <button class="btn btn-primary btn-lg" type="button" data-checkin-ok>
-          <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
-          <span data-checkin-ok-label>I'm doing okay</span>
-        </button>
-        <button class="btn btn-alert btn-lg" type="button" data-checkin-help>
-          <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
-          I need help
-        </button>
+        <span class="checkin-hint" aria-hidden="true">Pick an answer</span>
+        <div class="checkin-buttons">
+          <button class="btn btn-primary btn-checkin" type="button" data-checkin-ok>
+            <span data-checkin-ok-label>I'm okay</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+          </button>
+          <button class="btn btn-quiet btn-checkin" type="button" data-checkin-help>I need help</button>
+        </div>
       </div>
       <p class="small note-line">You can close this. CURA asks again soon if you do not answer.</p>
     </div>

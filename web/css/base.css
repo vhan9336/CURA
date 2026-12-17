@@ -628,6 +628,10 @@ dialog::backdrop {
   animation: modal-rise 220ms var(--ease) both;
 }
 
+html[data-surface="black"] .modal-card {
+  border-color: rgb(var(--line-strong));
+}
+
 .modal-close {
   position: absolute;
   top: 10px;
@@ -653,6 +657,10 @@ dialog::backdrop {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--s2);
+}
+
+.modal .btn {
+  border-radius: var(--radius-pill);
 }
 
 /* Drawers */
@@ -728,6 +736,7 @@ dialog::backdrop {
 
 .drawer-actions .btn {
   width: 100%;
+  border-radius: var(--radius-pill);
 }
 
 /* Toast */

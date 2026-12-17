@@ -638,3 +638,64 @@ button.mock-btn.demo-back:hover {
     font-size: 0.94rem;
   }
 }
+
+/* Waitlist buttons: a bright green glow circles the border on hover. */
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.glow-ring {
+  position: relative;
+  isolation: isolate;
+}
+
+.glow-ring::before {
+  --glow-angle: 0deg;
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--glow-angle),
+    rgb(31 255 159 / 0.32) 0deg,
+    #1fff9f 65deg,
+    #f0fff7 110deg,
+    #1fff9f 155deg,
+    rgb(31 255 159 / 0.32) 230deg,
+    rgb(31 255 159 / 0.32) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 2px rgb(80 255 184 / 0.95)) drop-shadow(0 0 8px rgb(30 255 158 / 0.8))
+    drop-shadow(0 0 18px rgb(20 230 135 / 0.45));
+  opacity: 0;
+  transition: opacity 160ms var(--ease);
+  pointer-events: none;
+  animation: glow-ring-spin 1.7s linear infinite;
+  animation-play-state: paused;
+}
+
+.glow-ring:hover::before,
+.glow-ring:focus-visible::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+@keyframes glow-ring-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-ring::before {
+    animation: none !important;
+    background: conic-gradient(#1fff9f, #f0fff7, #1fff9f, #f0fff7, #1fff9f);
+  }
+}
