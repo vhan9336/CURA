@@ -149,7 +149,7 @@ final class Api {
       }
       case "/api/register" -> {
         requireMethod(method, "POST");
-        register(exchange);
+        throw new ApiError(403, "Account creation is closed for now.");
       }
       case "/api/login" -> {
         requireMethod(method, "POST");
@@ -277,90 +277,6 @@ final class Api {
     sendJson(exchange, 200, body);
   }
 
-  private void register(HttpExchange exchange) throws IOException {
-    if (!limiter.allow(clientKey(exchange) + ":register", 5, 60_000)) {
-      throw new ApiError(429, "Too many sign-up attempts. Wait a minute and try again.");
-    }
-    Map<String, Object> body = readObject(exchange);
-    String username = Logic.blankToEmpty(Json.text(body, "username"));
-    String password = Json.text(body, "password");
-    String email = Logic.blankToEmpty(Json.text(body, "email"));
-    String phone = Logic.blankToEmpty(Json.text(body, "phone"));
-    String contact1 = Logic.blankToEmpty(Json.text(body, "contact1"));
-    String contact2 = Logic.blankToEmpty(Json.text(body, "contact2"));
-    String timezone = Logic.blankToEmpty(Json.text(body, "timezone"));
-
-    checkField("username", Logic.usernameError(username));
-    checkField("password", Logic.passwordError(password));
-    checkField("email", Logic.emailError(email));
-    checkField("phone", Logic.phoneError(phone));
-    checkField("contact1", Logic.contactError(contact1));
-    checkField("contact2", Logic.contactError(contact2));
-    if (!timezone.isEmpty() && !Logic.validZone(timezone)) {
-      checkField("timezone", "Choose a valid time zone.");
-    }
-    if (store.exists(username)) {
-      checkField("username", "That username is already taken. Log in instead.");
-    }
-
-    String recoveryCode = Codes.recoveryCode();
-    List<Object> contacts = new ArrayList<>();
-    int index = 0;
-    for (String contactPhone : new String[] {contact1, contact2}) {
-      if (contactPhone.isEmpty()) {
-        continue;
-      }
-      index++;
-      Map<String, Object> contact = new LinkedHashMap<>();
-      contact.put("id", Codes.id());
-      contact.put("name", "Contact " + index);
-      contact.put("phone", contactPhone);
-      contact.put("email", "");
-      contact.put("status", "local");
-      contact.put("token", "");
-      contact.put("invitePending", false);
-      contact.put("priority", index);
-      contacts.add(contact);
-    }
-
-    Map<String, Object> info = new LinkedHashMap<>();
-    info.put("password", Store.hashPassword(password));
-    info.put("recovery_hash", Store.hashPassword(recoveryCode));
-    info.put("email", email);
-    info.put("phone", phone);
-    info.put("emergency_number", "");
-    info.put("e_contact1", contact1);
-    info.put("e_contact2", contact2);
-    info.put("contacts", contacts);
-    info.put("timezone", timezone.isEmpty() ? ZoneId.systemDefault().getId() : timezone);
-    info.put("interval_minutes", 60L);
-    info.put("quiet_days", new ArrayList<>());
-    info.put("auto_alert", false);
-    info.put("alert_grace_minutes", (long) alerts.defaultGrace());
-    info.put("token_version", 0L);
-    info.put("intro_shown", false);
-    info.put("created_at", now().toString());
-    info.put("last_prompt_at", now().toString());
-    info.put("checkin_history", new ArrayList<>());
-    info.put("alert_log", new ArrayList<>());
-
-    try {
-      store.create(username, info);
-    } catch (IllegalStateException error) {
-      checkField("username", error.getMessage());
-    } catch (IOException error) {
-      throw new ApiError(500, "The account could not be saved. Try again.");
-    }
-
-    setSessionCookie(exchange, username);
-    Map<String, Object> saved = store.get(username);
-    Map<String, Object> out = new LinkedHashMap<>();
-    out.put("user", userPayload(username, saved));
-    out.put("recoveryCode", recoveryCode);
-    out.put("serverNow", now().toString());
-    sendJson(exchange, 201, out);
-  }
-
   private void login(HttpExchange exchange) throws IOException {
     if (!limiter.allow(clientKey(exchange) + ":login", 10, 60_000)) {
       throw new ApiError(429, "Too many login attempts. Wait a minute and try again.");
@@ -403,7 +319,7 @@ final class Api {
     sendJson(exchange, 200, mapOf("ok", true));
   }
 
-  /** Public: reset a password with the recovery code shown at sign-up. */
+  /** Public: reset a password with the recovery code saved for the account. */
   private void recover(HttpExchange exchange) throws IOException {
     if (!limiter.allow(clientKey(exchange) + ":recover", 5, 60_000)) {
       throw new ApiError(429, "Too many recovery attempts. Wait a minute and try again.");

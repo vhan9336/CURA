@@ -357,18 +357,13 @@
   </div>
 </dialog>
 
-<!-- Log in or create an account -->
+<!-- Log in with an existing account -->
 <dialog id="auth-dialog" class="modal" aria-labelledby="login-title">
   <div class="modal-card">
     <button class="icon-btn modal-close" type="button" data-close-dialog aria-label="Close dialog">
       <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
     </button>
-    <div class="auth-tabs" role="tablist" aria-label="Account access">
-      <button class="auth-tab" type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login" data-auth-tab="login">Log in</button>
-      <button class="auth-tab" type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="panel-register" tabindex="-1" data-auth-tab="register">Create account</button>
-    </div>
-
-    <section class="auth-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+    <section class="auth-panel" id="panel-login" aria-labelledby="login-title">
       <h2 id="login-title">Welcome back.</h2>
       <p class="small">Your schedule and contacts are waiting. You stay signed in on this device for 30 days.</p>
       <form id="login-form" class="form" novalidate>
@@ -389,73 +384,12 @@
         </div>
         <div class="form-status" id="login-status" role="status" aria-live="polite"></div>
         <button class="btn btn-primary btn-block" type="submit">Log in</button>
-        <p class="form-alt">No account yet? <button class="link-btn" type="button" data-auth-tab="register">Create one</button></p>
         <p class="form-alt"><button class="link-btn" type="button" data-auth-tab="recover">Forgot password?</button></p>
+        <p class="form-alt">Account creation is closed for now.</p>
       </form>
     </section>
 
-    <section class="auth-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden>
-      <h2 id="register-title">Create your CURA account.</h2>
-      <p class="small">This takes a minute. Emergency contacts are optional now and can be added later in Settings.</p>
-      <form id="register-form" class="form" novalidate>
-        <fieldset class="field-group">
-          <legend>Account</legend>
-          <div class="field">
-            <label for="reg-username">Username</label>
-            <input id="reg-username" name="username" type="text" autocomplete="username" spellcheck="false" aria-describedby="reg-username-hint reg-username-error">
-            <p class="field-hint" id="reg-username-hint">2 to 32 letters. No numbers or spaces.</p>
-            <p class="field-error" id="reg-username-error" data-error-for="username"></p>
-          </div>
-          <div class="field">
-            <label for="reg-password">Password</label>
-            <div class="field-control">
-              <input id="reg-password" name="password" type="password" autocomplete="new-password" aria-describedby="reg-password-hint reg-password-error">
-              <button class="reveal-btn" type="button" data-reveal="reg-password" aria-label="Show password" aria-pressed="false">
-                <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
-              </button>
-            </div>
-            <p class="field-hint" id="reg-password-hint">At least 8 characters. A phrase is easier to remember.</p>
-            <p class="field-error" id="reg-password-error" data-error-for="password"></p>
-          </div>
-        </fieldset>
-
-        <fieldset class="field-group">
-          <legend>Contact details</legend>
-          <div class="field">
-            <label for="reg-email">Email <span class="optional">optional</span></label>
-            <input id="reg-email" name="email" type="email" autocomplete="email" aria-describedby="reg-email-error">
-            <p class="field-error" id="reg-email-error" data-error-for="email"></p>
-          </div>
-          <div class="field">
-            <label for="reg-phone">Phone <span class="optional">optional</span></label>
-            <input id="reg-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="reg-phone-hint reg-phone-error">
-            <p class="field-hint" id="reg-phone-hint">Digits only, with no spaces.</p>
-            <p class="field-error" id="reg-phone-error" data-error-for="phone"></p>
-          </div>
-        </fieldset>
-
-        <fieldset class="field-group">
-          <legend>Emergency contacts <span class="optional">optional</span></legend>
-          <div class="field">
-            <label for="reg-contact1">Contact 1</label>
-            <input id="reg-contact1" name="contact1" type="tel" inputmode="tel" aria-describedby="reg-contact1-hint reg-contact1-error">
-            <p class="field-hint" id="reg-contact1-hint">Include + and the country code, like +14155550123.</p>
-            <p class="field-error" id="reg-contact1-error" data-error-for="contact1"></p>
-          </div>
-          <div class="field">
-            <label for="reg-contact2">Contact 2</label>
-            <input id="reg-contact2" name="contact2" type="tel" inputmode="tel" aria-describedby="reg-contact2-error">
-            <p class="field-error" id="reg-contact2-error" data-error-for="contact2"></p>
-          </div>
-        </fieldset>
-
-        <div class="form-status" id="register-status" role="status" aria-live="polite"></div>
-        <button class="btn btn-primary btn-block" type="submit">Create account</button>
-        <p class="form-alt">Already have an account? <button class="link-btn" type="button" data-auth-tab="login">Log in</button></p>
-      </form>
-    </section>
-
-    <section class="auth-panel" id="panel-recover" role="tabpanel" aria-labelledby="recover-title" hidden>
+    <section class="auth-panel" id="panel-recover" aria-labelledby="recover-title" hidden>
       <h2 id="recover-title">Reset your password.</h2>
       <p class="small">Use the recovery code you saved when you created your account. You will get a new code after the reset.</p>
       <form id="recover-form" class="form" novalidate>

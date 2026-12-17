@@ -6,10 +6,11 @@ check-ins, on-device sound alerts, trusted contacts with email alerts, a private
 history calendar, an expanded resource library, and an optional digital helper.
 
 The website is a preview. It has a waitlist page for early access to the Android
-app. The app is not linked for download from the site. The Android shell opens
-the same CURA interface on the server, so one account works in the browser and
-on the phone. The web app also includes a web manifest, so a phone browser can
-add it to the home screen.
+app. Account creation is closed for now; existing accounts can still log in.
+The app is not linked for download from the site. The Android shell opens the
+same CURA interface on the server, so one account works in the browser and on
+the phone. The web app also includes a web manifest, so a phone browser can add
+it to the home screen.
 
 The server and all business logic are Java 21. The interface is HTML, CSS and
 browser JavaScript, because a browser cannot run Java directly.
@@ -38,8 +39,9 @@ From the repository root:
 ./run.sh
 ```
 
-Open <http://127.0.0.1:8080/>. Create an account, then set a wake-up and
-bedtime in Settings. Save your recovery code when it is shown.
+Open <http://127.0.0.1:8080/>. Account creation is closed for now, so log in
+with an existing account in `data/users.json`, then set a wake-up and bedtime
+in Settings. Save your recovery code when it is shown.
 
 On localhost, an open tab reloads by itself when a file in `web/` changes. This
 is a development convenience only, and the server ignores it for non-local
@@ -137,12 +139,14 @@ before it can install the new one.
 
 ## What is included
 
-- **Accounts.** Username and password, PBKDF2 password hashes, signed HttpOnly
-  session cookies valid for 30 days, and versioned session tokens. Signing out
-  other devices revokes their sessions.
-- **Recovery code.** A one-time code is shown when you register or ask for a
-  new one. Only a hash is stored. With your username and code you can set a new
-  password; the old code stops working and a new code is shown once.
+- **Accounts.** Account creation is closed for now. Existing accounts can log
+  in with a username and password. Passwords use PBKDF2 hashes, sessions use
+  signed HttpOnly cookies valid for 30 days, and versioned session tokens let
+  you sign out other devices.
+- **Recovery code.** A one-time code is shown when an account is created or when
+  you ask for a new one. Only a hash is stored. With your username and code you
+  can set a new password; the old code stops working and a new code is shown
+  once.
 - **Schedule.** Wake-up and bedtime (including overnight windows), check-in gap
   from 30 to 180 minutes, quiet days, and the browser's time zone. You can
   snooze the next check-in 30 minutes or pause prompts for 2 hours. Quiet days

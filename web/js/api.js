@@ -50,7 +50,6 @@ async function request(path, { method = "GET", body, signal } = {}) {
 export const api = {
   session: () => request("/api/session"),
   login: (username, password) => request("/api/login", { method: "POST", body: { username, password } }),
-  register: (fields) => request("/api/register", { method: "POST", body: fields }),
   logout: () => request("/api/logout", { method: "POST", body: {} }),
   recover: (username, code, newPassword) =>
     request("/api/recover", { method: "POST", body: { username, code, newPassword } }),

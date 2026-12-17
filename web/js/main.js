@@ -63,7 +63,7 @@ function wireAuthTriggers() {
     }
     event.preventDefault();
     closeAllDialogs();
-    openAuth(trigger.dataset.openAuth === "register" ? "register" : "login");
+    openAuth("login");
   });
 }
 
