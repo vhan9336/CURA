@@ -8,7 +8,7 @@ export class ApiError extends Error {
 }
 
 const fallbackMessage = (status) => {
-  if (status === 401) return "Please log in again.";
+  if (status === 401) return "Please reload the page and try again.";
   if (status === 403) return "This request was blocked. Reload the page and try again.";
   if (status === 429) return "Too many requests. Wait a moment and try again.";
   if (status >= 500) return "The CURA server had a problem. Try again shortly.";
@@ -48,11 +48,6 @@ async function request(path, { method = "GET", body, signal } = {}) {
 }
 
 export const api = {
-  session: () => request("/api/session"),
-  login: (username, password) => request("/api/login", { method: "POST", body: { username, password } }),
-  logout: () => request("/api/logout", { method: "POST", body: {} }),
-  recover: (username, code, newPassword) =>
-    request("/api/recover", { method: "POST", body: { username, code, newPassword } }),
   state: () => request("/api/state"),
   history: () => request("/api/history"),
   checkin: (payload) => request("/api/checkin", { method: "POST", body: payload }),

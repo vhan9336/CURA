@@ -67,6 +67,7 @@
     </a>
     <nav class="site-nav" aria-label="Main">
       <a href="#how" data-nav-link>How it works</a>
+      <a href="/mission">Our mission</a>
       <a href="#privacy" data-nav-link>Privacy</a>
     </nav>
     <div class="head-actions">
@@ -88,13 +89,9 @@
 
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-inner">
-        <h1 id="hero-title">Quiet check-ins for living alone.</h1>
-        <p class="lede">One tap says you are okay. Missed check-ins and loud sounds email the people you trust. Audio never leaves your device.</p>
+        <h1 id="hero-title">Living alone should not mean dying alone.</h1>
+        <p class="lede">A fall, a sudden illness, or a cry for help can happen when no one is near, and help arrives too late. CURA is a quiet safety net: it checks in through the day, listens for sudden trouble, and emails the people you trust. Audio never leaves your device.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-hero glow-ring" href="/waitlist">
-            Join waitlist
-            <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-          </a>
           <a class="hero-link" href="#how">
             See how it works
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg>
@@ -222,7 +219,6 @@
             Join waitlist
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
           </a>
-          <button class="btn btn-quiet btn-hero" type="button" data-open-auth="login">I already have an account</button>
         </div>
       </div>
     </section>
@@ -302,10 +298,10 @@
     <nav aria-label="Footer">
       <p class="foot-title">Explore</p>
       <ul>
+        <li><a href="/mission">Our mission</a></li>
         <li><a href="#how">How it works</a></li>
         <li><a href="#privacy">Privacy</a></li>
         <li><a href="/waitlist">Join waitlist</a></li>
-        <li><button class="link-btn" type="button" data-open-auth="login">Sign in</button></li>
       </ul>
     </nav>
     <div class="foot-warning">
@@ -330,6 +326,7 @@
     </div>
     <nav class="drawer-nav" aria-label="Site menu">
       <a href="#how" data-close-dialog>How it works</a>
+      <a href="/mission" data-close-dialog>Our mission</a>
       <a href="#privacy" data-close-dialog>Privacy</a>
     </nav>
     <div class="drawer-actions">
@@ -354,83 +351,6 @@
       </button>
     </div>
     <p class="small">Sound checks run only while this tab is open. Check-ins follow your schedule.</p>
-  </div>
-</dialog>
-
-<!-- Log in with an existing account -->
-<dialog id="auth-dialog" class="modal" aria-labelledby="login-title">
-  <div class="modal-card">
-    <button class="icon-btn modal-close" type="button" data-close-dialog aria-label="Close dialog">
-      <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
-    </button>
-    <section class="auth-panel" id="panel-login" aria-labelledby="login-title">
-      <h2 id="login-title">Welcome back.</h2>
-      <p class="small">Your schedule and contacts are waiting. You stay signed in on this device for 30 days.</p>
-      <form id="login-form" class="form" novalidate>
-        <div class="field">
-          <label for="login-username">Username</label>
-          <input id="login-username" name="username" type="text" autocomplete="username" spellcheck="false" aria-describedby="login-username-error">
-          <p class="field-error" id="login-username-error" data-error-for="username"></p>
-        </div>
-        <div class="field">
-          <label for="login-password">Password</label>
-          <div class="field-control">
-            <input id="login-password" name="password" type="password" autocomplete="current-password" aria-describedby="login-password-error">
-            <button class="reveal-btn" type="button" data-reveal="login-password" aria-label="Show password" aria-pressed="false">
-              <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
-            </button>
-          </div>
-          <p class="field-error" id="login-password-error" data-error-for="password"></p>
-        </div>
-        <div class="form-status" id="login-status" role="status" aria-live="polite"></div>
-        <button class="btn btn-primary btn-block" type="submit">Log in</button>
-        <p class="form-alt"><button class="link-btn" type="button" data-auth-tab="recover">Forgot password?</button></p>
-        <p class="form-alt">Account creation is closed for now.</p>
-      </form>
-    </section>
-
-    <section class="auth-panel" id="panel-recover" aria-labelledby="recover-title" hidden>
-      <h2 id="recover-title">Reset your password.</h2>
-      <p class="small">Use the recovery code you saved when you created your account. You will get a new code after the reset.</p>
-      <form id="recover-form" class="form" novalidate>
-        <div class="field">
-          <label for="rec-username">Username</label>
-          <input id="rec-username" name="username" type="text" autocomplete="username" spellcheck="false" aria-describedby="rec-username-error">
-          <p class="field-error" id="rec-username-error" data-error-for="username"></p>
-        </div>
-        <div class="field">
-          <label for="rec-code">Recovery code</label>
-          <input id="rec-code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="CURA-XXXX-XXXX-XXXX" aria-describedby="rec-code-error">
-          <p class="field-error" id="rec-code-error" data-error-for="code"></p>
-        </div>
-        <div class="field">
-          <label for="rec-password">New password</label>
-          <div class="field-control">
-            <input id="rec-password" name="newPassword" type="password" autocomplete="new-password" aria-describedby="rec-password-hint rec-password-error">
-            <button class="reveal-btn" type="button" data-reveal="rec-password" aria-label="Show password" aria-pressed="false">
-              <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
-            </button>
-          </div>
-          <p class="field-hint" id="rec-password-hint">At least 8 characters.</p>
-          <p class="field-error" id="rec-password-error" data-error-for="newPassword"></p>
-        </div>
-        <div class="form-status" id="recover-status" role="status" aria-live="polite"></div>
-        <button class="btn btn-primary btn-block" type="submit">Reset password</button>
-        <p class="form-alt"><button class="link-btn" type="button" data-auth-tab="login">Back to log in</button></p>
-      </form>
-    </section>
-
-    <section class="auth-panel" id="panel-recovery-code" hidden>
-      <h2 id="recovery-code-title" data-code-title>Save your recovery code.</h2>
-      <p class="small" data-code-copy>If you forget your password, this code is the only way back in. CURA cannot reset it for you.</p>
-      <label class="sr-only" for="recovery-code-value">Recovery code</label>
-      <input id="recovery-code-value" class="recovery-code-input" type="text" readonly value="" data-recovery-code>
-      <div class="button-row recovery-actions">
-        <button class="btn btn-primary" type="button" data-copy-recovery>Copy code</button>
-        <button class="btn btn-quiet" type="button" data-recovery-continue data-code-continue>Continue to CURA</button>
-      </div>
-      <div class="form-status" id="recovery-code-status" role="status" aria-live="polite"></div>
-    </section>
   </div>
 </dialog>
 
@@ -612,8 +532,6 @@
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A10.6 10.6 0 0 1 12 6c6.5 0 10 6 10 6a17.6 17.6 0 0 1-3.2 4M6.2 6.6C3.6 8.4 2 12 2 12s3.5 6 10 6a10.4 10.4 0 0 0 4.2-.9"/><path d="M9.9 10a3 3 0 0 0 4.2 4.2"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></symbol>
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>

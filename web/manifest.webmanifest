@@ -3,7 +3,7 @@
   "short_name": "CURA",
   "description": "Check-ins, on-device sound alerts, trusted contacts and email alerts for living alone.",
   "id": "/",
-  "start_url": "/?app=1",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#000000",

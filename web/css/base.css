@@ -505,38 +505,6 @@ input[aria-invalid="true"] {
   box-shadow: 0 0 0 3px rgb(var(--rust) / 0.12);
 }
 
-.field-control {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.field-control input {
-  padding-right: 48px;
-}
-
-.reveal-btn {
-  position: absolute;
-  right: 2px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 42px;
-  height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: rgb(var(--muted));
-  cursor: pointer;
-}
-
-.reveal-btn:hover {
-  color: rgb(var(--ink));
-  background: rgb(var(--surface));
-}
-
 .field-group {
   display: grid;
   gap: var(--s4);
@@ -581,13 +549,6 @@ input[aria-invalid="true"] {
 
 .form-status[role="alert"] {
   font-weight: 550;
-}
-
-.form-alt {
-  margin: 0;
-  text-align: center;
-  font-size: 0.875rem;
-  color: rgb(var(--muted));
 }
 
 /* Dialogs */

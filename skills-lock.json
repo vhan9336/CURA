@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "scroll-image-gallery-reveal": {
+      "commit": "592ae7f1bf52c33c0491cc6c8d8c1b830d38f7e8",
+      "computedHash": "e5824df06ae9c4a9ae9e9656d13c1860b759e080a6058482331c55196328402d",
+      "skillPath": "skills/scroll/scroll-image-gallery-reveal/SKILL.md",
+      "source": "AvnehSBhatia/UltraUI",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

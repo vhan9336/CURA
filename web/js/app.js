@@ -442,7 +442,6 @@ export function initApp({ onLogout }) {
 
 export function showApp(user) {
   setUser(user);
-  document.documentElement.classList.remove("app-hint");
   document.body.classList.add("app-mode");
   const root = $("#app-root");
   if (root) root.hidden = false;
@@ -478,7 +477,6 @@ export function hideApp() {
   document.querySelector(".sound-countdown")?.remove();
   setUser(null);
   document.body.classList.remove("app-mode");
-  document.documentElement.classList.remove("app-hint");
   closeAllDialogs();
   const root = $("#app-root");
   if (root) root.hidden = true;

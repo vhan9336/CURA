@@ -116,6 +116,8 @@ final class Api {
         servePage(exchange, "index.html");
       } else if (path.equals("/waitlist") || path.equals("/waitlist/")) {
         servePage(exchange, "waitlist.html");
+      } else if (path.equals("/mission") || path.equals("/mission/")) {
+        servePage(exchange, "mission.html");
       } else if (path.equals("/contact") || path.equals("/contact/")) {
         servePage(exchange, "contact.html");
       } else {
@@ -151,17 +153,9 @@ final class Api {
         requireMethod(method, "POST");
         throw new ApiError(403, "Account creation is closed for now.");
       }
-      case "/api/login" -> {
-        requireMethod(method, "POST");
-        login(exchange);
-      }
       case "/api/logout" -> {
         requireMethod(method, "POST");
         logout(exchange);
-      }
-      case "/api/recover" -> {
-        requireMethod(method, "POST");
-        recover(exchange);
       }
       case "/api/state" -> {
         requireMethod(method, "GET");
@@ -277,82 +271,9 @@ final class Api {
     sendJson(exchange, 200, body);
   }
 
-  private void login(HttpExchange exchange) throws IOException {
-    if (!limiter.allow(clientKey(exchange) + ":login", 10, 60_000)) {
-      throw new ApiError(429, "Too many login attempts. Wait a minute and try again.");
-    }
-    Map<String, Object> body = readObject(exchange);
-    String username = Logic.blankToEmpty(Json.text(body, "username"));
-    String password = Json.text(body, "password");
-    if (username.isEmpty() || password == null || password.isEmpty()) {
-      throw new ApiError(400, "Enter your username and password.");
-    }
-
-    Map<String, Object> info = store.get(username);
-    boolean valid = info != null && Store.verifyPassword(password, info.get("password"));
-    if (!valid) {
-      throw new ApiError(401, "That username and password do not match.");
-    }
-
-    try {
-      String stamp = now().toString();
-      store.update(username, saved -> {
-        saved.put("last_prompt_at", stamp);
-        if (!(saved.get("timezone") instanceof String zone) || zone.isBlank()) {
-          saved.put("timezone", ZoneId.systemDefault().getId());
-        }
-      });
-    } catch (IOException error) {
-      throw new ApiError(500, "The session could not be started. Try again.");
-    }
-
-    setSessionCookie(exchange, username);
-    Map<String, Object> fresh = store.get(username);
-    Map<String, Object> out = new LinkedHashMap<>();
-    out.put("user", userPayload(username, fresh));
-    out.put("serverNow", now().toString());
-    sendJson(exchange, 200, out);
-  }
-
   private void logout(HttpExchange exchange) throws IOException {
     clearSessionCookie(exchange);
     sendJson(exchange, 200, mapOf("ok", true));
-  }
-
-  /** Public: reset a password with the recovery code saved for the account. */
-  private void recover(HttpExchange exchange) throws IOException {
-    if (!limiter.allow(clientKey(exchange) + ":recover", 5, 60_000)) {
-      throw new ApiError(429, "Too many recovery attempts. Wait a minute and try again.");
-    }
-    Map<String, Object> body = readObject(exchange);
-    String username = Logic.blankToEmpty(Json.text(body, "username"));
-    String code = Logic.blankToEmpty(Json.text(body, "code")).toUpperCase(Locale.ROOT);
-    String newPassword = Json.text(body, "newPassword");
-    if (username.isEmpty() || code.isEmpty()) {
-      throw new ApiError(400, "Enter your username and recovery code.");
-    }
-    checkField("newPassword", Logic.passwordError(newPassword));
-    Map<String, Object> info = store.get(username);
-    if (info == null || !Store.verifyPassword(code, info.get("recovery_hash"))) {
-      throw new ApiError(400, "That username and recovery code do not match.");
-    }
-    String freshCode = Codes.recoveryCode();
-    try {
-      store.update(username, saved -> {
-        saved.put("password", Store.hashPassword(newPassword));
-        saved.put("recovery_hash", Store.hashPassword(freshCode));
-        long version = AlertService.intValue(saved.get("token_version"), 0) + 1;
-        saved.put("token_version", version);
-        saved.remove("pending_prompt");
-      });
-    } catch (IOException error) {
-      throw new ApiError(500, "The password could not be saved. Try again.");
-    }
-    Map<String, Object> out = new LinkedHashMap<>();
-    out.put("ok", true);
-    out.put("recoveryCode", freshCode);
-    out.put("message", "Password changed. Log in with the new password. Save the new recovery code.");
-    sendJson(exchange, 200, out);
   }
 
   private void newRecoveryCode(HttpExchange exchange) throws IOException {
@@ -446,7 +367,7 @@ final class Api {
     try {
       sendJson(exchange, 200, alerts.state(username, now(), true));
     } catch (IllegalStateException error) {
-      throw new ApiError(401, "Please log in to continue.");
+      throw new ApiError(401, "Your session has ended. Reload the page.");
     }
   }
 
@@ -476,7 +397,7 @@ final class Api {
     } catch (IllegalArgumentException error) {
       throw new ApiError(400, error.getMessage());
     } catch (IllegalStateException error) {
-      throw new ApiError(401, "Please log in to continue.");
+      throw new ApiError(401, "Your session has ended. Reload the page.");
     }
     result.put("user", userPayload(username, store.get(username)));
     sendJson(exchange, 200, result);
@@ -886,7 +807,7 @@ final class Api {
   private Map<String, Object> requireUser(HttpExchange exchange) throws IOException {
     Sessions.Token token = verifySession(exchange);
     if (token == null) {
-      sendError(exchange, 401, "Please log in to continue.");
+      sendError(exchange, 401, "Your session has ended. Reload the page.");
       return null;
     }
     Map<String, Object> info = store.get(token.username);

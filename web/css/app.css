@@ -9,16 +9,6 @@ body.app-mode #main {
   min-height: 100dvh;
 }
 
-html.app-hint .site-head,
-html.app-hint #landing,
-html.app-hint .site-foot {
-  display: none;
-}
-
-html.app-hint #app-root[hidden] {
-  display: block !important;
-}
-
 .btn-danger {
   border-color: rgb(var(--rust) / 0.4);
   color: rgb(var(--rust));
@@ -1567,53 +1557,6 @@ html.app-hint #app-root[hidden] {
 }
 
 /* Auth dialog */
-.auth-tabs {
-  display: flex;
-  gap: 3px;
-  margin-bottom: 20px;
-  padding: 3px;
-  border: 1px solid rgb(var(--line));
-  border-radius: 12px;
-  background: rgb(var(--surface-2));
-}
-
-.auth-tab {
-  flex: 1;
-  min-height: 42px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: rgb(var(--muted));
-  font-size: 0.86rem;
-  font-weight: 650;
-  cursor: pointer;
-  transition:
-    background-color 140ms var(--ease),
-    color 140ms var(--ease),
-    box-shadow 140ms var(--ease);
-}
-
-.auth-tab:hover {
-  color: rgb(var(--ink));
-}
-
-.auth-tab[aria-selected="true"] {
-  background: rgb(var(--surface));
-  color: rgb(var(--ink));
-  box-shadow: var(--shadow-1);
-}
-
-.auth-panel h2 {
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 4vw, 2rem);
-  letter-spacing: -0.02em;
-}
-
-.auth-panel > .small {
-  margin-top: 6px;
-}
-
 /* Check-in dialog: matches the black live preview card. */
 .checkin-modal {
   width: min(100% - 32px, 760px);
@@ -2185,14 +2128,6 @@ input[type="checkbox"] {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-align: center;
-}
-
-#panel-recovery-code .recovery-code-input {
-  margin-top: 14px;
-}
-
-.recovery-actions {
-  margin-top: 14px;
 }
 
 .copy-row {

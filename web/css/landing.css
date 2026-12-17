@@ -138,12 +138,6 @@
   pointer-events: none;
 }
 
-/* Static preview (no CURA server): account entry points are not available. */
-html[data-server="off"] [data-open-auth],
-html[data-server="off"] .site-foot li:has([data-open-auth]) {
-  display: none !important;
-}
-
 /* Hero */
 .hero {
   padding: calc(var(--header-h) + clamp(72px, 11vh, 124px)) 0 clamp(80px, 9vw, 120px);

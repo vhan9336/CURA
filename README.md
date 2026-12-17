@@ -5,12 +5,12 @@ server with a browser interface: accounts, a waking-hours schedule, routine
 check-ins, on-device sound alerts, trusted contacts with email alerts, a private
 history calendar, an expanded resource library, and an optional digital helper.
 
-The website is a preview. It has a waitlist page for early access to the Android
-app. Account creation is closed for now; existing accounts can still log in.
-The app is not linked for download from the site. The Android shell opens the
-same CURA interface on the server, so one account works in the browser and on
-the phone. The web app also includes a web manifest, so a phone browser can add
-it to the home screen.
+The website is a preview. It has a mission page with the cause, an image gallery,
+and the purpose behind the app, plus a waitlist page for early access to the Android
+app. Account creation and sign-in are closed for now. The app is not linked for
+download from the site. The Android shell opens the CURA server in a WebView,
+so it currently shows the same public preview. The site still includes a web
+manifest.
 
 The server and all business logic are Java 21. The interface is HTML, CSS and
 browser JavaScript, because a browser cannot run Java directly.
@@ -39,9 +39,9 @@ From the repository root:
 ./run.sh
 ```
 
-Open <http://127.0.0.1:8080/>. Account creation is closed for now, so log in
-with an existing account in `data/users.json`, then set a wake-up and bedtime
-in Settings. Save your recovery code when it is shown.
+Open <http://127.0.0.1:8080/>. Account creation and sign-in are closed, so the
+page shows the public preview and waitlist. The server still runs the account
+and alert engine for stored data.
 
 On localhost, an open tab reloads by itself when a file in `web/` changes. This
 is a development convenience only, and the server ignores it for non-local
@@ -112,13 +112,17 @@ measuring the room.
 ## The preview site and the app
 
 The landing page is a preview, not the product. Its call to action is **Join the
-waitlist**, which opens `/waitlist` and takes an email address. The signed APK is
-still built into `web/download/cura.apk`, but no page links to it.
+waitlist**, which opens `/waitlist` and takes an email address. The public site
+also has a `/mission` page with the cause, a photo gallery, the purpose of CURA,
+and key numbers. There is no sign-in or app entry on the public site.
+The signed APK is still built into
+`web/download/cura.apk`, but no page links to it.
 
 The APK opens the CURA server in a WebView. On first launch it asks for the
 server address and remembers it. Change it later from the menu item **Server
-address**. The app asks for microphone permission only when you start sound
-monitoring, and it sends `sms:` and `tel:` links to the phone's own apps.
+address**. With sign-in closed, the shell shows the public preview. The app asks
+for microphone permission only when you start sound monitoring, and it sends
+`sms:` and `tel:` links to the phone's own apps.
 
 Build the APK:
 
@@ -139,14 +143,11 @@ before it can install the new one.
 
 ## What is included
 
-- **Accounts.** Account creation is closed for now. Existing accounts can log
-  in with a username and password. Passwords use PBKDF2 hashes, sessions use
-  signed HttpOnly cookies valid for 30 days, and versioned session tokens let
-  you sign out other devices.
-- **Recovery code.** A one-time code is shown when an account is created or when
-  you ask for a new one. Only a hash is stored. With your username and code you
-  can set a new password; the old code stops working and a new code is shown
-  once.
+- **Accounts.** Account creation and sign-in are closed for now. The public site
+  has no sign-in form, and the server has no login or password-reset route.
+  Stored account records keep PBKDF2 password hashes and signed-session code.
+- **Recovery code.** Recovery codes are stored only as hashes in account
+  records. Password reset through the website is off.
 - **Schedule.** Wake-up and bedtime (including overnight windows), check-in gap
   from 30 to 180 minutes, quiet days, and the browser's time zone. You can
   snooze the next check-in 30 minutes or pause prompts for 2 hours. Quiet days
@@ -230,8 +231,8 @@ Runtime files live in `data/` by default:
 Keep the data directory private and back it up. It is ignored by Git.
 
 The server sets a strict Content Security Policy, `HttpOnly` and `SameSite=Lax`
-cookies, `Secure` when the request is HTTPS, a 32 KB request limit, login and
-assistant rate limits, an origin check for state-changing requests, and
+cookies, `Secure` when the request is HTTPS, a 32 KB request limit, assistant
+rate limits, an origin check for state-changing requests, and
 `no-cache` headers for the interface files. Passwords use PBKDF2-HMAC-SHA256
 with 310,000 iterations. Never put `GROQ_API_KEY` or `RESEND_API_KEY` in the
 browser.
