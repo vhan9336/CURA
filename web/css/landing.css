@@ -681,10 +681,29 @@ button.mock-btn.demo-back:hover {
   animation-play-state: paused;
 }
 
+.glow-ring::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -2;
+  border-radius: inherit;
+  box-shadow:
+    0 0 10px 2px rgb(36 255 164 / 0.7),
+    0 0 24px 6px rgb(20 235 140 / 0.4);
+  opacity: 0;
+  transition: opacity 160ms var(--ease);
+  pointer-events: none;
+}
+
 .glow-ring:hover::before,
 .glow-ring:focus-visible::before {
   opacity: 1;
   animation-play-state: running;
+}
+
+.glow-ring:hover::after,
+.glow-ring:focus-visible::after {
+  opacity: 1;
 }
 
 @keyframes glow-ring-spin {
