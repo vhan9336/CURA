@@ -1,8 +1,5 @@
 import { api } from "./api.js";
 import { el, setBusy } from "./dom.js";
-import { initTheme } from "./theme.js";
-
-initTheme();
 
 const card = document.getElementById("contact-card");
 const token = new URLSearchParams(window.location.search).get("token") || "";
@@ -18,7 +15,7 @@ function statusView(status) {
       "div",
       { class: "contact-state contact-state--ok" },
       el("strong", { text: "You are confirmed." }),
-      el("p", { class: "contact-copy", text: "CURA can now email you if this person misses a check-in or taps “I need help”. You may also get an all-clear email when they answer later." })
+      el("p", { class: "contact-copy", text: "CURA can now email you if this person misses a check-in or asks for help. You may also get an all-clear email later." })
     );
   }
   if (status === "declined") {
@@ -33,7 +30,7 @@ function statusView(status) {
     "div",
     { class: "contact-state" },
     el("strong", { text: "Your email is waiting for confirmation." }),
-    el("p", { class: "contact-copy", text: "Choose Confirm to agree to alert emails, or Decline to say no." })
+    el("p", { class: "contact-copy", text: "Choose Confirm to get alert emails, or Decline to say no." })
   );
 }
 
@@ -70,33 +67,33 @@ function renderDecision(data) {
   }
 
   replaceCard(
-    el("p", { class: "contact-eyebrow", text: "CURA trusted contact" }),
+    el("p", { class: "contact-eyebrow", text: "Trusted contact" }),
     el("h1", { text: `Hello, ${contactName}.` }),
     el("p", {
       class: "contact-copy",
-      text: `${name} listed you as a trusted contact in CURA. CURA is a quiet safety check-in app for people who live alone.`
+      text: `${name} listed you as a trusted contact in CURA, a quiet check-in app for people who live alone.`
     }),
     el(
       "ul",
       { class: "contact-list" },
-      el("li", {}, el("strong", { text: "Missed check-in email. " }), "If they do not answer a routine check-in within their chosen delay, CURA can email you so you can check on them."),
-      el("li", {}, el("strong", { text: "Help email. " }), "If they tap “I need help”, CURA can email you right away. A location link is included only when they choose to share it."),
-      el("li", {}, el("strong", { text: "All-clear email. " }), "If they answer and say they are okay after an alert, CURA tells you that too."),
-      el("li", {}, el("strong", { text: "No automatic calls. " }), "CURA cannot call anyone or contact emergency services. You decide what to do with an alert.")
+      el("li", {}, el("strong", { text: "Missed check-in. " }), "If they do not answer within their delay, CURA can email you."),
+      el("li", {}, el("strong", { text: "Help. " }), "If they tap “I need help”, CURA can email you right away."),
+      el("li", {}, el("strong", { text: "All clear. " }), "If they are okay after an alert, CURA tells you."),
+      el("li", {}, el("strong", { text: "No calls. " }), "CURA cannot call anyone or contact emergency services.")
     ),
     statusView(status),
     actions,
     message,
     el("p", {
       class: "contact-note",
-      text: `Your email is shared only with CURA so it can send these alerts for ${name}. Ask ${name} to remove you at any time. CURA never records audio and never shares their private check-in history.`
+      text: `Your email is used only for these alerts from CURA. Ask ${name} to remove you at any time. CURA never records audio or shares check-in history.`
     })
   );
 }
 
 function renderError(message) {
   replaceCard(
-    el("p", { class: "contact-eyebrow", text: "CURA trusted contact" }),
+    el("p", { class: "contact-eyebrow", text: "Trusted contact" }),
     el("h1", { text: "This link did not work." }),
     el("p", { class: "contact-copy", text: message || "This confirmation link is not valid or was replaced. Ask for a new link." }),
     el("div", { class: "contact-actions" }, el("a", { class: "btn btn-primary", href: "/" }, "Open CURA"))

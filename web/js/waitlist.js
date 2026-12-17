@@ -1,5 +1,4 @@
 import { $, clearFieldErrors, setBusy, setStatus, showFieldError } from "./dom.js";
-import { initTheme } from "./theme.js";
 
 const STORAGE_KEY = "cura.waitlist";
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -93,8 +92,8 @@ async function joinWithServer(email) {
   const place = data && Number.isInteger(data.position) ? data.position : 0;
   const text =
     place > 0
-      ? `You are number ${place} on the list. We will email you when the next build is ready.`
-      : "We will email you when the next build is ready.";
+      ? `You are number ${place} on the list. We will email you when CURA is ready.`
+      : "We will email you when CURA is ready.";
   remember(email);
   showDone(text);
   return true;
@@ -132,7 +131,7 @@ async function joinWithWeb3Forms(email) {
     return false;
   }
   remember(email);
-  showDone("You are on the list. We will email you when the next build is ready.");
+  showDone("You are on the list. We will email you when CURA is ready.");
   return true;
 }
 
@@ -147,7 +146,7 @@ async function submitForm(event) {
   const message = emailError(emailInput.value);
   if (message) {
     showFieldError(form, "email", message);
-    setStatus(status, "Check the email address and try again.", "error");
+    setStatus(status, "Check your email and try again.", "error");
     emailInput.focus();
     return;
   }
@@ -161,13 +160,11 @@ async function submitForm(event) {
       await joinWithWeb3Forms(email);
     }
   } catch (error) {
-    setStatus(status, "CURA could not reach the server. Check your connection and try again.", "error");
+    setStatus(status, "Could not reach the server. Check your connection and try again.", "error");
   } finally {
     setBusy(submit, false);
   }
 }
-
-initTheme();
 
 if (form) {
   form.addEventListener("submit", submitForm);
@@ -190,6 +187,6 @@ if (form) {
   done?.querySelector("[data-waitlist-again]")?.addEventListener("click", showForm);
 
   if (savedEmail()) {
-    showDone("You are already on the list. We will email you when the next build is ready.");
+    showDone("You are already on the list. We will email you when CURA is ready.");
   }
 }

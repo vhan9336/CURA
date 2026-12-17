@@ -90,3 +90,38 @@ html.dark {
   --shadow-2: 0 12px 28px -18px rgb(0 0 0 / 0.7);
   --shadow-3: 0 28px 64px -32px rgb(0 0 0 / 0.85);
 }
+
+/* Public pages: one black theme, no switch. */
+html[data-surface="black"] {
+  color-scheme: dark;
+
+  --paper: 0 0 0;
+  --paper-2: 0 0 0;
+  --surface: 10 10 10;
+  --surface-2: 16 16 16;
+  --ink: 245 245 245;
+  --ink-soft: 190 190 190;
+  --muted: 138 138 138;
+  --line: 32 32 32;
+  --line-strong: 58 58 58;
+  --pine: 255 255 255;
+  --pine-strong: 226 226 226;
+  --pine-deep: 255 255 255;
+  --pine-soft: 24 24 24;
+  --on-pine: 0 0 0;
+  --amber: 245 245 245;
+  --amber-soft: 24 24 24;
+  --rust: 255 130 112;
+  --on-rust: 20 5 2;
+  --rust-soft: 36 16 13;
+  --sky: 180 180 180;
+
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+
+  --font-display: var(--font-text);
+  --font-mono: var(--font-text);
+  --wrap: 1120px;
+  --header-h: 64px;
+}

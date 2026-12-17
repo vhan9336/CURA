@@ -24,11 +24,11 @@ export function initPrivacyDemo() {
     if (loud) {
       title.textContent = "Are you safe?";
       copy.textContent = "One question. Nothing recorded.";
-      status.textContent = "Loud sound. The level stays on this device. Only a question appears.";
+      status.textContent = "Loud sound. The level stays on this device.";
     } else {
-      title.textContent = "No question needed";
-      copy.textContent = "The room is quiet.";
-      status.textContent = "Low level. CURA listens for loudness only and never records audio.";
+      title.textContent = "All quiet";
+      copy.textContent = "No question needed.";
+      status.textContent = "Low level. CURA measures loudness only.";
     }
   };
   buttons.forEach((button) => {

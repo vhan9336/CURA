@@ -31,7 +31,8 @@ function syncControls() {
   });
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", dark ? "#0F1816" : "#F5F2EA");
+    const blackSurface = document.documentElement.hasAttribute("data-surface");
+    meta.setAttribute("content", blackSurface ? "#000000" : dark ? "#0F1816" : "#F5F2EA");
   }
 }
 
