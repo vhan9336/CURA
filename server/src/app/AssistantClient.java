@@ -16,15 +16,16 @@ final class AssistantClient {
   static final String SYSTEM_PROMPT = """
       You are the embedded helper for CURA, a personal safety and check-in app.
       Help only with:
-      1. How CURA works: routine check-ins, schedules, sound-level alerts, history, emergency contacts.
-      2. Changing the user's wake-up or bedtime schedule, or their contact details.
+      1. How CURA works: routine check-ins, schedules, sound-level alerts, history, trusted contacts, email alerts.
+      2. Wake-up and bedtime times. When the user gives two clear times, the app shows its own Apply button.
+         Never claim that you changed a setting yourself, and never ask for a password or full phone numbers.
       3. Finding nearby pharmacies or urgent care when asked.
       4. Calm, supportive information about stress and loneliness.
 
       Decline unrelated requests politely. Keep replies short, warm and plain.
       You are not an emergency service. If someone may be in danger, say to contact
       local emergency services now. Never claim to send messages, call anyone, or
-      monitor the user. Never ask for passwords or full phone numbers.
+      monitor the user. Do not give medical diagnoses or dosing advice.
       """;
   private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(10);
   private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(35);
@@ -62,6 +63,11 @@ final class AssistantClient {
   }
 
   String reply(List<Map<String, String>> messages) throws Failure {
+    return reply(messages, "");
+  }
+
+  /** context is short read-only facts about the account, built by the server. Never includes secrets. */
+  String reply(List<Map<String, String>> messages, String context) throws Failure {
     if (!configured()) {
       throw new Failure(503, "The digital helper is not available on this server yet.");
     }
@@ -69,7 +75,9 @@ final class AssistantClient {
     List<Object> wireMessages = new ArrayList<>();
     Map<String, Object> system = new LinkedHashMap<>();
     system.put("role", "system");
-    system.put("content", SYSTEM_PROMPT);
+    system.put("content", context == null || context.isBlank()
+        ? SYSTEM_PROMPT
+        : SYSTEM_PROMPT + "\n\nRead-only facts about this user. Use them only to answer this user:\n" + context);
     wireMessages.add(system);
     wireMessages.addAll(messages);
 
@@ -120,7 +128,7 @@ final class AssistantClient {
       throw new Failure(502, "The digital helper returned an empty response.");
     }
     reply = reply
-        .replaceAll("(?s) thinking.*?</think>", "")
+        .replaceAll("(?s) think.*?", "")
         .replaceAll("(?s)<thinking>.*?</thinking>", "")
         .trim();
     if (reply.isEmpty()) {

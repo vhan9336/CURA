@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: {{CANONICAL}}sitemap.xml
+Sitemap: https://cura.vihaan-111011.workers.dev/sitemap.xml

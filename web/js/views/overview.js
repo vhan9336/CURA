@@ -91,13 +91,31 @@ function statusFor(server, schedule, monitored) {
     };
   }
 
-  if (server?.checkinDue) {
+  if (server?.prompt) {
+    const missed = server.prompt.status === "missed";
+    if (server.urgent || missed) {
+      return {
+        kicker: "Missed check-in",
+        headline: "CURA has not heard from you.",
+        copy: server.autoAlert
+          ? "Your trusted contacts may have been emailed. Answer now to let them know you are okay."
+          : "Open the check-in to answer or ask for help. Automatic email alerts are off."
+      };
+    }
     return {
       kicker: "Check-in ready",
       headline: "A check-in is ready.",
       copy: monitored
         ? "Answer when you can. CURA is also measuring the room level in this tab. Nothing is recorded."
         : "Take a moment to answer. Your reply joins your private record and no one else can read it."
+    };
+  }
+
+  if (server?.checkinDue) {
+    return {
+      kicker: "Check-in ready",
+      headline: "A check-in is ready.",
+      copy: "Take a moment to answer. Your reply joins your private record and no one else can read it."
     };
   }
 
@@ -276,7 +294,7 @@ export async function render(ctx) {
 
   const actions = el("div", { class: "button-row" });
   const checkButton = el("button", { class: "btn btn-light", type: "button" }, "Check in now");
-  checkButton.addEventListener("click", () => ctx.openCheckin("routine"));
+  checkButton.addEventListener("click", () => ctx.openCheckin("routine", { trigger: "manual" }));
   const monitorButton = el(
     "button",
     {
@@ -315,6 +333,35 @@ export async function render(ctx) {
   );
   scheduleButton.addEventListener("click", () => ctx.openSchedule());
   actions.append(checkButton, monitorButton, scheduleButton);
+  const pausedAt = server?.pausedUntil ? new Date(server.pausedUntil) : null;
+  const pausedNow = Boolean(pausedAt && pausedAt > new Date());
+  if (schedule && !server?.prompt) {
+    const quietButton = el(
+      "button",
+      { class: "btn btn-on-dark", type: "button" },
+      icon("clock"),
+      pausedNow ? "Resume check-ins" : "Snooze 30 min"
+    );
+    quietButton.addEventListener("click", async () => {
+      quietButton.disabled = true;
+      try {
+        const data = await api.pauseSchedule(pausedNow ? "resume" : "snooze", 30);
+        if (data.user) ctx.state.user = data.user;
+        document.dispatchEvent(new CustomEvent("cura:user-updated", { detail: { rerender: false } }));
+        toast(pausedNow ? "Check-ins are back on." : "Next check-in moved 30 minutes.");
+        ctx.refresh();
+      } catch (error) {
+        if (error.status === 401) {
+          document.dispatchEvent(new CustomEvent("cura:session-expired"));
+          return;
+        }
+        toast(error.message || "That did not work. Try again.", "error");
+      } finally {
+        quietButton.disabled = false;
+      }
+    });
+    actions.append(quietButton);
+  }
   status.append(actions);
 
   if (monitored) {
@@ -376,9 +423,9 @@ export async function render(ctx) {
         el(
           "div",
           { class: "today-row" },
-          el("span", { class: "today-icon" }, icon(event.kind === "sound" ? "volume" : "check-circle")),
+          el("span", { class: "today-icon" }, icon(eventIcon(event))),
           el("span", { class: "today-time", text: formatTime(new Date(event.at)) }),
-          el("span", { class: "today-kind", text: event.kind === "sound" ? "Sound" : "Routine" })
+          el("span", { class: "today-kind", text: eventTitle(event) })
         )
       );
     });
@@ -401,21 +448,29 @@ export async function render(ctx) {
   );
   if (contacts.length) {
     const list = el("div", { class: "data-list" });
-    contacts.forEach((contact, index) => {
+    contacts.forEach((contact) => {
       list.append(
         el(
           "div",
-          { class: "contact-row" },
-          icon("phone"),
-          el("span", { text: contact, title: contact }),
-          el("span", { class: "sr-only", text: `Emergency contact ${index + 1}` })
+          { class: "contact-row contact-row--person" },
+          icon("user"),
+          el(
+            "span",
+            { class: "contact-text" },
+            el("strong", { text: contact.name || "Trusted contact" }),
+            el("span", { text: contact.phone || contact.email || "" })
+          ),
+          el("span", {
+            class: `contact-badge contact-badge--${contact.status || "local"}`,
+            text: contactBadge(contact)
+          })
         )
       );
     });
     contactsPanel.append(list);
   } else {
     contactsPanel.append(
-      el("p", { class: "small", text: "No emergency contact yet. Add one so a help tap can prepare a message." })
+      el("p", { class: "small", text: "No trusted contact yet. Add one so CURA can email them or prepare a message." })
     );
   }
   const settingsLink = el(
@@ -498,6 +553,44 @@ export async function render(ctx) {
   grid.append(dayPanel);
   grid.append(contactsPanel);
 
+  const alertPanel = el("section", { class: "panel panel--full alert-panel", "aria-labelledby": "alerts-app-title" });
+  const confirmedContacts = contacts.filter((contact) => contact.status === "confirmed" && contact.email).length;
+  const log = Array.isArray(user.alertLog) ? user.alertLog : [];
+  const lastAlert = log.length ? log[log.length - 1] : null;
+  alertPanel.append(
+    el("div", { class: "panel-head" }, el("h2", { id: "alerts-app-title", text: "Safety alerts" }), icon("bell")),
+    el(
+      "div",
+      { class: "alert-stats" },
+      el(
+        "div",
+        { class: "alert-stat" },
+        el("span", { text: "Automatic alerts" }),
+        el("strong", { text: user.autoAlert ? `On · after ${user.graceMinutes || 15} min` : "Off" })
+      ),
+      el(
+        "div",
+        { class: "alert-stat" },
+        el("span", { text: "Confirmed email contacts" }),
+        el("strong", { text: `${confirmedContacts} of ${contacts.length}` })
+      ),
+      el(
+        "div",
+        { class: "alert-stat" },
+        el("span", { text: "Email delivery" }),
+        el("strong", { text: user.emailConfigured ? "Ready" : "Not set up" })
+      )
+    ),
+    el("p", {
+      class: "small alert-last",
+      text: lastAlert ? `Last alert: ${describeAlert(lastAlert)}` : "No alerts have been sent yet."
+    })
+  );
+  const alertLink = el("button", { class: "panel-link", type: "button" }, "Alert settings", icon("arrow-right"));
+  alertLink.addEventListener("click", () => ctx.navigate("settings"));
+  alertPanel.append(alertLink);
+  grid.append(alertPanel);
+
   const privacyPanel = el("section", { class: "panel panel--full panel--quiet", "aria-labelledby": "privacy-app-title" });
   privacyPanel.append(
     el(
@@ -510,7 +603,7 @@ export async function render(ctx) {
         el("h2", { id: "privacy-app-title", text: "What CURA will not do" }),
         el("p", {
           class: "small",
-          text: "It will not call anyone, send a message on its own, or listen after the tab closes. If you are in immediate danger, contact local emergency services. CURA is not a monitored alarm service."
+          text: "It will not call anyone, send emergency services, or listen after the tab closes. Email alerts go only to contacts who confirm. If you are in immediate danger, contact local emergency services. CURA is not a monitored alarm service."
         })
       )
     )
@@ -532,6 +625,45 @@ export async function render(ctx) {
   ctx.signal.addEventListener("abort", () => window.clearInterval(timer), { once: true });
 
   return root;
+}
+
+function eventTitle(event) {
+  if (event.outcome === "help") return "Help";
+  if (event.outcome === "missed") return "Missed";
+  if (event.trigger === "manual") return "Manual";
+  return event.kind === "sound" ? "Sound" : "Routine";
+}
+
+function eventIcon(event) {
+  if (event.outcome === "help") return "alert";
+  if (event.outcome === "missed") return "clock";
+  if (event.kind === "sound" || event.trigger === "sound") return "volume";
+  return "check-circle";
+}
+
+function contactBadge(contact) {
+  if (contact.status === "confirmed") return "Email on";
+  if (contact.status === "pending") return "Unconfirmed";
+  if (contact.status === "declined") return "Declined";
+  return contact.email ? "SMS only" : "SMS only";
+}
+
+function describeAlert(entry) {
+  const types = {
+    missed: "Missed check-in email",
+    help: "Help email",
+    resolved: "All-clear email",
+    test: "Test alert",
+    invite: "Contact invite"
+  };
+  const type = types[entry.type] || "Alert";
+  const who = entry.contact ? ` for ${entry.contact}` : "";
+  let result = "was skipped";
+  if (entry.status === "sent") result = "sent";
+  else if (entry.status === "failed") result = `failed${entry.detail ? ": " + entry.detail : ""}`;
+  else if (entry.detail) result = entry.detail;
+  const when = entry.at ? ` at ${formatTime(new Date(entry.at))}` : "";
+  return `${type}${who} ${result}${when}.`;
 }
 
 function windowLength(schedule) {

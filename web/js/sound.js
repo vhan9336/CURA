@@ -6,6 +6,19 @@ const PEAK_MIN_RMS = 0.018;
 const RESET_THRESHOLD = 0.015;
 const CHECK_MS = 100;
 const COOLDOWN_MS = 30000;
+const SENSITIVITY_KEY = "cura.sound.sensitivity";
+const MULTIPLIERS = { low: 1.25, medium: 1, high: 0.72 };
+
+function loadSensitivity() {
+  try {
+    const saved = localStorage.getItem(SENSITIVITY_KEY);
+    return MULTIPLIERS[saved] ? saved : "medium";
+  } catch (error) {
+    return "medium";
+  }
+}
+
+let sensitivity = loadSensitivity();
 
 let active = false;
 let context = null;
@@ -79,6 +92,23 @@ export function isMonitoring() {
   return active;
 }
 
+export function getSensitivity() {
+  return sensitivity;
+}
+
+export function setSensitivity(value) {
+  if (!MULTIPLIERS[value]) {
+    return sensitivity;
+  }
+  sensitivity = value;
+  try {
+    localStorage.setItem(SENSITIVITY_KEY, value);
+  } catch (error) {
+    // Storage is optional.
+  }
+  return sensitivity;
+}
+
 function loop(now) {
   if (!active) {
     return;
@@ -109,10 +139,12 @@ function loop(now) {
   const level = Math.min(1, rms / 0.08);
   dispatchLevel(level, rms, peak);
 
-  if (rms <= RESET_THRESHOLD) {
+  const multiplier = MULTIPLIERS[sensitivity] || 1;
+  if (rms <= RESET_THRESHOLD * multiplier) {
     armed = true;
   }
-  const loud = rms >= RMS_THRESHOLD || (peak >= PEAK_THRESHOLD && rms >= PEAK_MIN_RMS);
+  const loud = rms >= RMS_THRESHOLD * multiplier
+    || (peak >= PEAK_THRESHOLD * multiplier && rms >= PEAK_MIN_RMS * multiplier);
   if (loud && armed && now >= cooldownUntil) {
     armed = false;
     cooldownUntil = now + COOLDOWN_MS;

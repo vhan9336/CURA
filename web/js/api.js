@@ -52,12 +52,27 @@ export const api = {
   login: (username, password) => request("/api/login", { method: "POST", body: { username, password } }),
   register: (fields) => request("/api/register", { method: "POST", body: fields }),
   logout: () => request("/api/logout", { method: "POST", body: {} }),
+  recover: (username, code, newPassword) =>
+    request("/api/recover", { method: "POST", body: { username, code, newPassword } }),
   state: () => request("/api/state"),
   history: () => request("/api/history"),
-  checkin: (kind) => request("/api/checkin", { method: "POST", body: { kind } }),
-  schedule: (wakeup, bedtime) =>
-    request("/api/schedule", { method: "POST", body: { wakeup, bedtime } }),
+  checkin: (payload) => request("/api/checkin", { method: "POST", body: payload }),
+  schedule: (payload) => request("/api/schedule", { method: "POST", body: payload }),
+  pauseSchedule: (action, minutes) =>
+    request("/api/schedule/pause", { method: "POST", body: { action, minutes } }),
   profile: (fields) => request("/api/profile", { method: "POST", body: fields }),
+  alertSettings: (autoAlert, graceMinutes) =>
+    request("/api/alert-settings", { method: "POST", body: { autoAlert, graceMinutes } }),
+  testAlert: () => request("/api/alerts/test", { method: "POST", body: {} }),
+  resendInvite: (id) => request("/api/contacts/resend", { method: "POST", body: { id } }),
+  contactConsent: (token) => request(`/api/contact-consent?token=${encodeURIComponent(token)}`),
+  contactDecision: (token, decision) =>
+    request("/api/contact-consent", { method: "POST", body: { token, decision } }),
+  newRecoveryCode: (password) =>
+    request("/api/recovery-code", { method: "POST", body: { password } }),
+  revokeSessions: () => request("/api/sessions/revoke", { method: "POST", body: {} }),
+  exportAccount: () => request("/api/account/export"),
+  deleteAccount: (password) => request("/api/account/delete", { method: "POST", body: { password } }),
   introSeen: () => request("/api/intro-seen", { method: "POST", body: {} }),
   chat: (messages, signal) =>
     request("/api/assistant/chat", { method: "POST", body: { messages }, signal })

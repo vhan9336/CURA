@@ -20,6 +20,17 @@ final class Sessions {
   private static final SecureRandom RANDOM = new SecureRandom();
   private final byte[] secret;
 
+  /** A verified session: who it belongs to and which account token version it was made for. */
+  static final class Token {
+    final String username;
+    final long version;
+
+    Token(String username, long version) {
+      this.username = username;
+      this.version = version;
+    }
+  }
+
   Sessions(byte[] secret) {
     if (secret == null || secret.length < 32) {
       throw new IllegalArgumentException("The session secret must be at least 32 bytes.");
@@ -28,44 +39,62 @@ final class Sessions {
   }
 
   String create(String username) {
-    return create(username, TTL_SECONDS);
+    return create(username, 0);
   }
 
-  String create(String username, long ttlSeconds) {
+  String create(String username, long version) {
+    return create(username, version, TTL_SECONDS);
+  }
+
+  String create(String username, long version, long ttlSeconds) {
     String payload = b64(username.getBytes(StandardCharsets.UTF_8))
         + "."
-        + (Instant.now().getEpochSecond() + ttlSeconds);
+        + (Instant.now().getEpochSecond() + ttlSeconds)
+        + "."
+        + version;
     return payload + "." + sign(payload);
   }
 
   /** Returns the username for a valid, unexpired token, else null. */
   String verify(String token) {
+    Token parsed = verifyToken(token);
+    return parsed == null ? null : parsed.username;
+  }
+
+  /** Returns the token data for a valid, unexpired token, else null. Older tokens count as version 0. */
+  Token verifyToken(String token) {
     if (token == null || token.isBlank()) {
       return null;
     }
-    String[] parts = token.split("\\.");
-    if (parts.length != 3) {
+    String[] parts = token.split("\\.", -1);
+    if (parts.length != 3 && parts.length != 4) {
       return null;
     }
-    String payload = parts[0] + "." + parts[1];
+    boolean versioned = parts.length == 4;
+    String payload = versioned ? parts[0] + "." + parts[1] + "." + parts[2] : parts[0] + "." + parts[1];
+    String signature = versioned ? parts[3] : parts[2];
     String expected = sign(payload);
     if (!MessageDigest.isEqual(
         expected.getBytes(StandardCharsets.US_ASCII),
-        parts[2].getBytes(StandardCharsets.US_ASCII))) {
+        signature.getBytes(StandardCharsets.US_ASCII))) {
       return null;
     }
     long expires;
+    long version = 0;
     try {
       expires = Long.parseLong(parts[1]);
+      if (versioned) {
+        version = Long.parseLong(parts[2]);
+      }
     } catch (NumberFormatException error) {
       return null;
     }
-    if (expires < Instant.now().getEpochSecond()) {
+    if (expires < Instant.now().getEpochSecond() || version < 0) {
       return null;
     }
     try {
       String username = new String(Base64.getUrlDecoder().decode(parts[0]), StandardCharsets.UTF_8);
-      return username.isBlank() ? null : username;
+      return username.isBlank() ? null : new Token(username, version);
     } catch (IllegalArgumentException error) {
       return null;
     }

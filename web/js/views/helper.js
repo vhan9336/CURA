@@ -1,15 +1,25 @@
 import { api } from "../api.js";
-import { el, icon } from "../dom.js";
+import { el, icon, setBusy, toast } from "../dom.js";
 import { state } from "../state.js";
 
 const SUGGESTIONS = [
   "How do check-ins work?",
+  "Change my schedule to 08:00 and 23:00",
   "Find a pharmacy",
-  "I'm feeling stressed"
+  "I'm feeling stressed",
+  "When is my next check-in?"
 ];
 
 function chatKey(name) {
   return `cura.chat.${name}`;
+}
+
+function browserZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  } catch (error) {
+    return "";
+  }
 }
 
 function loadChat(name) {
@@ -38,14 +48,14 @@ function saveChat(name) {
   try {
     sessionStorage.setItem(chatKey(name), JSON.stringify(state.chat.slice(-20)));
   } catch (error) {
-    // The chat still works for this view without storage.
+    // The chat still works for this session without storage.
   }
 }
 
-function bubble(role, text) {
+function bubble(role, text, extraClass = "") {
   return el(
     "div",
-    { class: `bubble${role === "user" ? " bubble--user" : ""}` },
+    { class: `bubble${role === "user" ? " bubble--user" : ""}${extraClass ? " " + extraClass : ""}` },
     el("span", { class: "bubble-label", text: role === "user" ? "You" : "Digital helper" }),
     el("p", { class: "bubble-text", text })
   );
@@ -56,6 +66,7 @@ export function render(ctx) {
   loadChat(user.name);
 
   const root = el("section", { class: "view" });
+  const clearButton = el("button", { class: "btn btn-quiet", type: "button" }, icon("trash"), "Clear chat");
   root.append(
     el(
       "div",
@@ -67,9 +78,10 @@ export function render(ctx) {
         el("h1", { text: "A calm place to ask." }),
         el("p", {
           class: "small",
-          text: "Ask about CURA, nearby care, or how you feel. Replies come from an AI helper and can be wrong."
+          text: "Ask about CURA, nearby care, or how you feel. Replies come from an AI helper and can be wrong. Chat is kept only in this browser tab."
         })
-      )
+      ),
+      el("div", { class: "view-actions" }, clearButton)
     )
   );
 
@@ -97,12 +109,13 @@ export function render(ctx) {
   panel.append(
     el("p", {
       class: "chat-note",
-      text: "The helper is not a crisis line and cannot send help. If you are in danger, call your local emergency number."
+      text: "The helper is not a crisis line and cannot send help. Chat is not saved to your account. If you are in danger, call your local emergency number."
     })
   );
   root.append(panel);
 
   let busy = false;
+  let pendingAction = null;
 
   function scrollLog() {
     log.scrollTop = log.scrollHeight;
@@ -121,10 +134,67 @@ export function render(ctx) {
       el("h2", { text: "Hi, I'm the CURA helper." }),
       el("p", {
         class: "small",
-        text: "I can explain the app, help with your schedule, or suggest where to find care. What is on your mind?"
+        text: "I can explain the app, suggest a schedule you can apply, or share ideas for finding care. What is on your mind?"
       }),
       suggestions
     );
+  }
+
+  function actionCard(action) {
+    const card = el(
+      "div",
+      { class: "helper-action", role: "group", "aria-label": "Suggested schedule change" },
+      el("p", {
+        class: "helper-action-title",
+        text: `Change your schedule to ${action.wakeup}–${action.bedtime}?`
+      }),
+      el("p", {
+        class: "small",
+        text: "This is a suggestion. Nothing changes until you press Apply."
+      })
+    );
+    const apply = el("button", { class: "btn btn-primary", type: "button" }, "Apply schedule");
+    const dismiss = el("button", { class: "btn btn-quiet", type: "button" }, "Not now");
+    const row = el("div", { class: "helper-action-buttons" }, apply, dismiss);
+    card.append(row);
+
+    apply.addEventListener("click", async () => {
+      setBusy(apply, true);
+      dismiss.disabled = true;
+      try {
+        const current = state.user?.schedule;
+        const data = await api.schedule({
+          wakeup: action.wakeup,
+          bedtime: action.bedtime,
+          timezone: browserZone() || current?.timezone || "",
+          intervalMinutes: current?.intervalMinutes || 60,
+          quietDays: current?.quietDays || []
+        });
+        state.user = data.user;
+        document.dispatchEvent(new CustomEvent("cura:user-updated", { detail: { rerender: false } }));
+        pendingAction = null;
+        state.chat.push({
+          role: "assistant",
+          content: `Schedule saved. New waking hours: ${action.wakeup} to ${action.bedtime}.`
+        });
+        saveChat(user.name);
+        renderLog();
+        toast("Schedule saved.");
+      } catch (error) {
+        if (error.status === 401) {
+          document.dispatchEvent(new CustomEvent("cura:session-expired"));
+          return;
+        }
+        setBusy(apply, false);
+        dismiss.disabled = false;
+        toast(error.message || "The schedule could not be saved. Try again.", "error");
+      }
+    });
+    dismiss.addEventListener("click", () => {
+      pendingAction = null;
+      renderLog();
+    });
+    return card;
   }
 
   function renderLog() {
@@ -135,6 +205,9 @@ export function render(ctx) {
       state.chat.forEach((message) => {
         log.append(bubble(message.role, message.content));
       });
+      if (pendingAction) {
+        log.append(actionCard(pendingAction));
+      }
     }
     scrollLog();
   }
@@ -165,9 +238,43 @@ export function render(ctx) {
       const data = await api.chat(messages);
       state.chat = state.chat.slice(-20);
       state.chat.push({ role: "assistant", content: data.reply });
+      pendingAction = data.action && data.action.type === "schedule" ? data.action : null;
       saveChat(user.name);
       if (!ctx.signal.aborted) {
         renderLog();
+        if (data.crisis) {
+          const crisis = el(
+            "div",
+            { class: "helper-crisis", role: "alert" },
+            el("p", { class: "small", text: "You do not have to handle this alone. Open the Resources page for crisis lines, or open a check-in to reach your trusted contacts." }),
+            el(
+              "div",
+              { class: "helper-action-buttons" },
+              el(
+                "button",
+                {
+                  class: "btn btn-primary",
+                  type: "button",
+                  onclick: () => ctx.navigate("resources")
+                },
+                "Open crisis resources"
+              ),
+              el(
+                "button",
+                {
+                  class: "btn btn-quiet",
+                  type: "button",
+                  onclick: () => {
+                    ctx.openCheckin("routine", { trigger: "manual" });
+                  }
+                },
+                "Open check-in"
+              )
+            )
+          );
+          log.append(crisis);
+          scrollLog();
+        }
         status.textContent = "New reply from the digital helper.";
       }
     } catch (error) {
@@ -210,6 +317,7 @@ export function render(ctx) {
     if (state.chat.length > 20) {
       state.chat = state.chat.slice(-20);
     }
+    pendingAction = null;
     saveChat(user.name);
     input.value = "";
     renderLog();
@@ -219,6 +327,19 @@ export function render(ctx) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     send();
+  });
+
+  clearButton.addEventListener("click", () => {
+    state.chat = [];
+    pendingAction = null;
+    try {
+      sessionStorage.removeItem(chatKey(user.name));
+    } catch (error) {
+      // Clearing storage is optional.
+    }
+    renderLog();
+    input.focus();
+    toast("Chat cleared.");
   });
 
   renderLog();

@@ -5,14 +5,31 @@ import { closeDialog, openDialog } from "./dialogs.js";
 const DIALOG = $("#auth-dialog");
 const TAB_LOGIN = "login";
 const TAB_REGISTER = "register";
+const TAB_RECOVER = "recover";
+const PANEL_IDS = {
+  login: "#panel-login",
+  register: "#panel-register",
+  recover: "#panel-recover",
+  "recovery-code": "#panel-recovery-code"
+};
 
 let onSuccess = () => {};
 let activeTab = TAB_LOGIN;
+let pendingUser = null;
+let codeContinue = null;
 
 const usernamePattern = /^[A-Za-z]{2,32}$/;
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const phonePattern = /^\d{7,15}$/;
 const contactPattern = /^\+[1-9]\d{7,14}$/;
+
+function browserZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  } catch (error) {
+    return "";
+  }
+}
 
 function registerFieldError(name, value) {
   const text = (value || "").trim();
@@ -51,46 +68,91 @@ function loginFieldError(name, value) {
   return "";
 }
 
-function setTab(tab, focusPanel = false) {
-  if (tab !== TAB_LOGIN && tab !== TAB_REGISTER) {
-    return;
+function recoverFieldError(name, value) {
+  const text = (value || "").trim();
+  switch (name) {
+    case "username":
+      if (!text) return "Enter your username.";
+      if (!usernamePattern.test(text)) return "Use 2 to 32 letters. No numbers or spaces.";
+      return "";
+    case "code":
+      if (!text) return "Enter your recovery code.";
+      if (text.length < 8) return "Enter the full recovery code, like CURA-XXXX-XXXX-XXXX.";
+      return "";
+    case "newPassword":
+      if (!value) return "Choose a new password.";
+      if (value.length < 8) return "Use at least 8 characters.";
+      if (value.length > 128) return "Use 128 characters or fewer.";
+      return "";
+    default:
+      return "";
   }
-  activeTab = tab;
+}
+
+function panelNode(name) {
+  return $(PANEL_IDS[name] || PANEL_IDS.login);
+}
+
+function setPanel(name, focusPanel = false) {
+  if (!PANEL_IDS[name]) {
+    name = "login";
+  }
+  const tablist = $(".auth-tabs", DIALOG);
+  const showTabs = name === TAB_LOGIN || name === TAB_REGISTER;
+  if (tablist) {
+    tablist.hidden = !showTabs;
+  }
+  Object.entries(PANEL_IDS).forEach(([key, selector]) => {
+    const panel = $(selector);
+    if (panel) {
+      panel.hidden = key !== name;
+    }
+  });
+  const loginActive = name === TAB_LOGIN;
+  activeTab = name === TAB_REGISTER ? TAB_REGISTER : TAB_LOGIN;
   const loginTab = $("#tab-login");
   const registerTab = $("#tab-register");
-  const loginPanel = $("#panel-login");
-  const registerPanel = $("#panel-register");
-  if (!loginTab || !registerTab || !loginPanel || !registerPanel) {
-    return;
+  if (loginTab && registerTab) {
+    loginTab.setAttribute("aria-selected", String(loginActive));
+    registerTab.setAttribute("aria-selected", String(!loginActive));
+    loginTab.tabIndex = loginActive ? 0 : -1;
+    registerTab.tabIndex = loginActive ? -1 : 0;
   }
-  const loginActive = tab === TAB_LOGIN;
-  loginTab.setAttribute("aria-selected", String(loginActive));
-  registerTab.setAttribute("aria-selected", String(!loginActive));
-  loginTab.tabIndex = loginActive ? 0 : -1;
-  registerTab.tabIndex = loginActive ? -1 : 0;
-  loginPanel.hidden = !loginActive;
-  registerPanel.hidden = loginActive;
   if (DIALOG) {
-    DIALOG.setAttribute("aria-labelledby", loginActive ? "login-title" : "register-title");
+    const titles = {
+      login: "login-title",
+      register: "register-title",
+      recover: "recover-title",
+      "recovery-code": "recovery-code-title"
+    };
+    DIALOG.setAttribute("aria-labelledby", titles[name] || "login-title");
   }
-  clearFieldErrors(loginPanel);
-  clearFieldErrors(registerPanel);
+  [PANEL_IDS.login, PANEL_IDS.register, PANEL_IDS.recover].forEach((selector) => {
+    const panel = $(selector);
+    if (panel) {
+      clearFieldErrors(panel);
+    }
+  });
   setStatus($("#login-status"), "");
   setStatus($("#register-status"), "");
+  setStatus($("#recover-status"), "");
+  if (name === "recovery-code") {
+    setStatus($("#recovery-code-status"), "");
+  }
   if (focusPanel) {
-    const panel = loginActive ? loginPanel : registerPanel;
-    const first = panel.querySelector("input");
+    const panel = panelNode(name);
+    const first = panel?.querySelector("input, button");
     if (first) {
-      window.requestAnimationFrame(() => first.focus());
+      first.focus();
     }
   }
 }
 
 function clearPasswordFields() {
-  const loginPassword = $("#login-password");
-  const registerPassword = $("#reg-password");
-  if (loginPassword) loginPassword.value = "";
-  if (registerPassword) registerPassword.value = "";
+  ["#login-password", "#reg-password", "#rec-password"].forEach((selector) => {
+    const input = $(selector);
+    if (input) input.value = "";
+  });
   $$("[data-reveal]", DIALOG).forEach((button) => {
     const input = document.getElementById(button.dataset.reveal);
     if (!input) return;
@@ -123,6 +185,42 @@ function formValues(form) {
     values[name] = input ? input.value : "";
   }
   return values;
+}
+
+function showRecoveryCode(code, { title, copy, buttonLabel, onContinue }) {
+  const input = $("#recovery-code-value");
+  if (input) input.value = code || "";
+  const titleNode = $("[data-code-title]", DIALOG);
+  if (titleNode) titleNode.textContent = title;
+  const copyNode = $("[data-code-copy]", DIALOG);
+  if (copyNode) copyNode.textContent = copy;
+  const button = $("[data-code-continue]", DIALOG);
+  if (button) button.textContent = buttonLabel;
+  codeContinue = typeof onContinue === "function" ? onContinue : null;
+  setPanel("recovery-code", false);
+  setStatus($("#recovery-code-status"), "");
+  const copyButton = $("[data-copy-recovery]", DIALOG);
+  window.requestAnimationFrame(() => copyButton?.focus());
+}
+
+async function copyRecoveryCode() {
+  const input = $("#recovery-code-value");
+  const status = $("#recovery-code-status");
+  if (!input) return;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(input.value);
+    } else {
+      input.focus();
+      input.select();
+      document.execCommand("copy");
+    }
+    setStatus(status, "Recovery code copied. Keep it somewhere safe.", "ok");
+  } catch (error) {
+    input.focus();
+    input.select();
+    setStatus(status, "Copy did not work. Select the code and copy it yourself.", "error");
+  }
 }
 
 async function submitLogin(event) {
@@ -197,13 +295,32 @@ async function submitRegister(event) {
       email: values.email.trim(),
       phone: values.phone.trim(),
       contact1: values.contact1.trim(),
-      contact2: values.contact2.trim()
+      contact2: values.contact2.trim(),
+      timezone: browserZone()
     });
     form.reset();
     clearPasswordFields();
-    closeDialog(DIALOG);
-    toast(`Welcome to CURA, ${data.user.name}.`);
-    onSuccess(data.user, { registered: true });
+    pendingUser = data.user;
+    showRecoveryCode(data.recoveryCode, {
+      title: "Save your recovery code.",
+      copy: "If you forget your password, this code is the only way back in. CURA cannot reset it for you. You can also make a new code later in Settings.",
+      buttonLabel: "Continue to CURA",
+      onContinue: () => {
+        const user = pendingUser;
+        pendingUser = null;
+        codeContinue = null;
+        closeDialog(DIALOG);
+        if (user) {
+          toast(`Welcome to CURA, ${user.name}.`);
+          onSuccess(user, { registered: true });
+        }
+      }
+    });
+    setStatus(
+      $("#recovery-code-status"),
+      "Account created. Store this code somewhere safe, then continue.",
+      "ok"
+    );
   } catch (error) {
     if (error.field) {
       const input = showFieldError(form, error.field, error.message);
@@ -211,6 +328,55 @@ async function submitRegister(event) {
       setStatus(status, "Check the highlighted field.", "error");
     } else {
       setStatus(status, error.message || "The account could not be created. Try again.", "error");
+    }
+  } finally {
+    setBusy(submit, false);
+  }
+}
+
+async function submitRecover(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const status = $("#recover-status");
+  const submit = form.querySelector('button[type="submit"]');
+  clearFieldErrors(form);
+  setStatus(status, "");
+  const username = $("#rec-username")?.value.trim() || "";
+  const code = $("#rec-code")?.value.trim() || "";
+  const newPassword = $("#rec-password")?.value || "";
+  const firstBad = showAllErrors(form, {
+    username: recoverFieldError("username", username),
+    code: recoverFieldError("code", code),
+    newPassword: recoverFieldError("newPassword", newPassword)
+  });
+  if (firstBad) {
+    setStatus(status, "Check the highlighted fields and try again.", "error");
+    firstBad.focus();
+    return;
+  }
+  setBusy(submit, true);
+  try {
+    const data = await api.recover(username, code, newPassword);
+    form.reset();
+    clearPasswordFields();
+    showRecoveryCode(data.recoveryCode, {
+      title: "Password changed.",
+      copy: "Save this new recovery code. Your old code no longer works. Log in with your new password.",
+      buttonLabel: "Go to log in",
+      onContinue: () => {
+        codeContinue = null;
+        setPanel(TAB_LOGIN, true);
+        toast("Password changed. Log in with your new password.");
+      }
+    });
+    setStatus($("#recovery-code-status"), data.message || "Password changed. Save your new code.", "ok");
+  } catch (error) {
+    if (error.field) {
+      const input = showFieldError(form, error.field === "newPassword" ? "newPassword" : error.field, error.message);
+      input?.focus();
+      setStatus(status, "Check the highlighted field.", "error");
+    } else {
+      setStatus(status, error.message || "The password could not be reset. Try again.", "error");
     }
   } finally {
     setBusy(submit, false);
@@ -249,7 +415,12 @@ export function initAuth({ onSuccess: callback }) {
   }
 
   $$("[data-auth-tab]", DIALOG).forEach((button) => {
-    button.addEventListener("click", () => setTab(button.dataset.authTab, false));
+    button.addEventListener("click", () => {
+      const next = button.dataset.authTab;
+      if (next === TAB_LOGIN || next === TAB_REGISTER || next === TAB_RECOVER) {
+        setPanel(next, true);
+      }
+    });
   });
 
   const tablist = $(".auth-tabs", DIALOG);
@@ -262,7 +433,7 @@ export function initAuth({ onSuccess: callback }) {
       const next = activeTab === TAB_LOGIN ? TAB_REGISTER : TAB_LOGIN;
       const button = $(`[data-auth-tab="${next}"]`, DIALOG);
       button?.focus();
-      setTab(next, false);
+      setPanel(next, false);
     });
   }
 
@@ -282,23 +453,40 @@ export function initAuth({ onSuccess: callback }) {
     });
   });
 
+  $("[data-copy-recovery]", DIALOG)?.addEventListener("click", copyRecoveryCode);
+  $("[data-code-continue]", DIALOG)?.addEventListener("click", () => {
+    if (typeof codeContinue === "function") {
+      codeContinue();
+    }
+  });
+
   const loginForm = $("#login-form");
   const registerForm = $("#register-form");
+  const recoverForm = $("#recover-form");
   loginForm?.addEventListener("submit", submitLogin);
   registerForm?.addEventListener("submit", submitRegister);
+  recoverForm?.addEventListener("submit", submitRecover);
   if (loginForm) wireFieldValidation(loginForm, loginFieldError);
   if (registerForm) wireFieldValidation(registerForm, registerFieldError);
+
+  // If the user closes the dialog while the recovery code is shown after sign-up,
+  // the account is already created and signed in. Continue into the app.
+  DIALOG.addEventListener("close", () => {
+    if (pendingUser) {
+      const user = pendingUser;
+      pendingUser = null;
+      codeContinue = null;
+      toast(`Welcome to CURA, ${user.name}.`);
+      onSuccess(user, { registered: true });
+    }
+  });
 }
 
 export function openAuth(tab = TAB_LOGIN) {
   if (!DIALOG) {
     return;
   }
-  setTab(tab, true);
+  const next = tab === TAB_REGISTER ? TAB_REGISTER : TAB_LOGIN;
   openDialog(DIALOG);
-  window.requestAnimationFrame(() => {
-    const panel = tab === TAB_LOGIN ? $("#panel-login") : $("#panel-register");
-    const first = panel?.querySelector("input");
-    first?.focus();
-  });
+  setPanel(next, true);
 }

@@ -14,7 +14,9 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,11 +24,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /** Account store: one JSON file, PBKDF2 passwords, atomic writes. */
 final class Store {
   static final int ITERATIONS = 310_000;
+  static final Set<String> KINDS = Set.of("routine", "sound");
+  static final Set<String> OUTCOMES = Set.of("okay", "help", "missed");
+  static final Set<String> TRIGGERS = Set.of("routine", "sound", "manual");
+  private static final int MAX_EVENTS = 5000;
+  private static final int MAX_ALERTS = 100;
   private static final SecureRandom RANDOM = new SecureRandom();
   private final Path file;
   private final Map<String, Map<String, Object>> users = new LinkedHashMap<>();
@@ -42,6 +50,10 @@ final class Store {
 
   synchronized boolean exists(String username) {
     return users.containsKey(username);
+  }
+
+  synchronized List<String> usernames() {
+    return new ArrayList<>(users.keySet());
   }
 
   synchronized Map<String, Object> get(String username) {
@@ -63,6 +75,19 @@ final class Store {
     }
   }
 
+  synchronized void delete(String username) throws IOException {
+    Map<String, Object> old = users.remove(username);
+    if (old == null) {
+      return;
+    }
+    try {
+      save();
+    } catch (IOException error) {
+      users.put(username, old);
+      throw error;
+    }
+  }
+
   synchronized void update(String username, Consumer<Map<String, Object>> change) throws IOException {
     Map<String, Object> info = users.get(username);
     if (info == null) {
@@ -80,22 +105,55 @@ final class Store {
     }
   }
 
+  /** Older callers: records an "okay" answer with the kind as its trigger. */
   synchronized void recordCheckin(String username, String kind, String nowIso) throws IOException {
-    if (!kind.equals("routine") && !kind.equals("sound")) {
-      throw new IllegalArgumentException("Check-in kind must be routine or sound.");
+    recordCheckin(username, kind, kind, "okay", nowIso, "", "");
+  }
+
+  synchronized void recordCheckin(
+      String username, String kind, String trigger, String outcome, String at, String note, String location)
+      throws IOException {
+    if (!OUTCOMES.contains(outcome) || outcome.equals("missed")) {
+      throw new IllegalArgumentException("Check-in outcome must be okay or help.");
     }
     update(username, info -> {
-      List<Object> events = eventsOf(info);
-      Map<String, Object> event = new LinkedHashMap<>();
-      event.put("at", nowIso);
-      event.put("kind", kind);
-      events.add(event);
-      if (events.size() > 5000) {
-        events.subList(0, events.size() - 5000).clear();
-      }
-      info.put("checkin_history", events);
-      info.put("last_prompt_at", nowIso);
+      appendEvent(info, kind, trigger, outcome, at, note, location);
+      info.put("last_checkin_at", at);
+      info.put("last_prompt_at", at);
+      info.remove("pending_prompt");
     });
+  }
+
+  /** Adds one check-in event to an account map. Used inside a store update. */
+  static void appendEvent(
+      Map<String, Object> info, String kind, String trigger, String outcome, String at, String note, String location) {
+    if (kind == null || !KINDS.contains(kind)) {
+      throw new IllegalArgumentException("Check-in kind must be routine or sound.");
+    }
+    if (trigger == null || !TRIGGERS.contains(trigger)) {
+      throw new IllegalArgumentException("Check-in trigger must be routine, sound or manual.");
+    }
+    if (outcome == null || !OUTCOMES.contains(outcome)) {
+      throw new IllegalArgumentException("Check-in outcome must be okay, help or missed.");
+    }
+    List<Object> events = eventsOf(info);
+    Map<String, Object> event = new LinkedHashMap<>();
+    event.put("id", Codes.id());
+    event.put("at", at);
+    event.put("kind", kind);
+    event.put("trigger", trigger);
+    event.put("outcome", outcome);
+    if (note != null && !note.isBlank()) {
+      event.put("note", note.trim());
+    }
+    if (location != null && !location.isBlank()) {
+      event.put("location", location.trim());
+    }
+    events.add(event);
+    if (events.size() > MAX_EVENTS) {
+      events.subList(0, events.size() - MAX_EVENTS).clear();
+    }
+    info.put("checkin_history", events);
   }
 
   synchronized List<Map<String, String>> history(String username) {
@@ -105,37 +163,87 @@ final class Store {
     }
     List<Map<String, String>> clean = new ArrayList<>();
     for (Object item : eventsOf(info)) {
-      if (!(item instanceof Map<?, ?> raw)) {
-        continue;
+      Map<String, String> event = cleanEvent(item);
+      if (event != null) {
+        clean.add(event);
       }
-      Object atValue = raw.get("at");
-      Object kindValue = raw.get("kind");
-      if (!(atValue instanceof String at) || !(kindValue instanceof String kind)) {
-        continue;
-      }
-      if (!kind.equals("routine") && !kind.equals("sound")) {
-        continue;
-      }
-      try {
-        OffsetDateTime.parse(at);
-      } catch (DateTimeParseException error) {
-        continue;
-      }
-      Map<String, String> event = new LinkedHashMap<>();
-      event.put("at", at);
-      event.put("kind", kind);
-      clean.add(event);
     }
-    clean.sort(Comparator.comparing(event -> event.get("at")));
+    clean.sort(Comparator.comparing(event -> {
+      OffsetDateTime at = Logic.parseInstant(event.get("at"));
+      return at == null ? OffsetDateTime.MIN : at;
+    }));
     return clean;
   }
 
-  synchronized long countToday(String username, java.time.LocalDate day) {
+  /** Normalizes one stored event. Old records without outcome or trigger still read as an okay routine check-in. */
+  static Map<String, String> cleanEvent(Object item) {
+    if (!(item instanceof Map<?, ?> raw)) {
+      return null;
+    }
+    Object atValue = raw.get("at");
+    Object kindValue = raw.get("kind");
+    if (!(atValue instanceof String at) || !(kindValue instanceof String kind)) {
+      return null;
+    }
+    if (!KINDS.contains(kind) || Logic.parseInstant(at) == null) {
+      return null;
+    }
+    Map<String, String> event = new LinkedHashMap<>();
+    String id = raw.get("id") instanceof String text && !text.isBlank() ? text : Codes.id();
+    event.put("id", id);
+    event.put("at", at);
+    event.put("kind", kind);
+    Object triggerValue = raw.get("trigger");
+    String trigger = triggerValue instanceof String text && TRIGGERS.contains(text) ? text : "routine";
+    event.put("trigger", trigger);
+    Object outcomeValue = raw.get("outcome");
+    String outcome = outcomeValue instanceof String text && OUTCOMES.contains(text) ? text : "okay";
+    event.put("outcome", outcome);
+    if (raw.get("note") instanceof String note && !note.isBlank()) {
+      event.put("note", note);
+    }
+    if (raw.get("location") instanceof String location && !location.isBlank()) {
+      event.put("location", location);
+    }
+    return event;
+  }
+
+  synchronized void addAlert(String username, Map<String, Object> alert) throws IOException {
+    update(username, info -> {
+      List<Object> alerts = alertsOfRaw(info);
+      Map<String, Object> copy = deepCopy(alert);
+      copy.putIfAbsent("id", Codes.id());
+      alerts.add(copy);
+      if (alerts.size() > MAX_ALERTS) {
+        alerts.subList(0, alerts.size() - MAX_ALERTS).clear();
+      }
+      info.put("alert_log", alerts);
+    });
+  }
+
+  static List<Map<String, Object>> alertsOf(Map<String, Object> info) {
+    List<Map<String, Object>> clean = new ArrayList<>();
+    Object raw = info.get("alert_log");
+    if (raw instanceof List<?> list) {
+      for (Object item : list) {
+        if (item instanceof Map<?, ?> map) {
+          Map<String, Object> copy = new LinkedHashMap<>();
+          for (Map.Entry<?, ?> entry : map.entrySet()) {
+            copy.put(String.valueOf(entry.getKey()), entry.getValue());
+          }
+          clean.add(copy);
+        }
+      }
+    }
+    return clean;
+  }
+
+  synchronized long countToday(String username, LocalDate day) {
     return history(username).stream()
         .filter(event -> {
           try {
             return OffsetDateTime.parse(event.get("at"))
-                .atZoneSameInstant(java.time.ZoneId.systemDefault())
+                .atZoneSameInstant(ZoneId.systemDefault())
                 .toLocalDate()
                 .equals(day);
           } catch (DateTimeParseException error) {
@@ -275,8 +383,17 @@ final class Store {
     return events;
   }
 
+  private static List<Object> alertsOfRaw(Map<String, Object> info) {
+    Object raw = info.get("alert_log");
+    List<Object> alerts = new ArrayList<>();
+    if (raw instanceof List<?> list) {
+      alerts.addAll(list);
+    }
+    return alerts;
+  }
+
   @SuppressWarnings("unchecked")
-  private static Map<String, Object> deepCopy(Map<String, Object> source) {
+  static Map<String, Object> deepCopy(Map<String, Object> source) {
     Map<String, Object> copy = new LinkedHashMap<>();
     for (Map.Entry<String, Object> entry : source.entrySet()) {
       copy.put(entry.getKey(), copyValue(entry.getValue()));
@@ -284,7 +401,7 @@ final class Store {
     return copy;
   }
 
-  private static Object copyValue(Object value) {
+  static Object copyValue(Object value) {
     if (value instanceof Map<?, ?> map) {
       Map<String, Object> copy = new LinkedHashMap<>();
       for (Map.Entry<?, ?> entry : map.entrySet()) {

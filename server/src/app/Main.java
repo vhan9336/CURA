@@ -50,13 +50,19 @@ public final class Main {
         System.getenv("GROQ_API_KEY"),
         env("CURA_MODEL", "openai/gpt-oss-20b"),
         env("CURA_GROQ_URL", "https://api.groq.com/openai/v1"));
+    Notifier notifier = Notifier.fromEnv(dataDir, env("CURA_EMAIL_FROM", "CURA <onboarding@resend.dev>"));
+    int grace = intEnv("CURA_ALERT_GRACE_MINUTES", 15);
+    String publicUrl = env("CURA_PUBLIC_URL", "");
 
-    Api api = Api.start(store, waitlist, sessions, assistant, webDir, host, port);
+    Api api = Api.start(store, waitlist, sessions, assistant, notifier, webDir, host, port, grace, publicUrl);
     Runtime.getRuntime().addShutdownHook(new Thread(api::stop));
     System.out.println("CURA is running at http://localhost:" + api.port() + "/");
     System.out.println("Accounts: " + store.file());
     System.out.println("Waitlist: " + waitlist.file() + " (" + waitlist.size() + " emails)");
     System.out.println("Digital helper: " + (assistant.configured() ? "configured" : "off (set GROQ_API_KEY)"));
+    System.out.println("Email alerts: " + (notifier.configured()
+        ? "configured (" + notifier.provider() + ")"
+        : "off (set RESEND_API_KEY, or CURA_EMAIL_TRANSPORT=outbox for local tests)"));
     Thread.currentThread().join();
   }
 

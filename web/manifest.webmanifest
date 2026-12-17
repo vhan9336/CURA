@@ -1,0 +1,19 @@
+{
+  "name": "CURA — A quiet safety net",
+  "short_name": "CURA",
+  "description": "Check-ins, on-device sound alerts, trusted contacts and email alerts for living alone.",
+  "id": "/",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F2EA",
+  "theme_color": "#0F5C4E",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

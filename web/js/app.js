@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { $, $$, clear, el, icon, initials } from "./dom.js";
+import { $, $$, clear, el, icon, initials, toast } from "./dom.js";
 import { closeAllDialogs, closeDialog, openDialog } from "./dialogs.js";
 import { state, setUser } from "./state.js";
 import { openCheckin } from "./checkin.js";
@@ -23,11 +23,17 @@ const TITLES = {
   settings: "Settings"
 };
 
+const POLL_MS = 15000;
+const DISMISS_MS = 5 * 60 * 1000;
+
 let viewAbort = null;
 let pollTimer = null;
 let pendingCheckin = null;
 let logoutHandler = async () => {};
 let menuDialog = null;
+let dismissedPrompt = null;
+let notifiedKeys = new Set();
+let soundCountdownTimer = null;
 
 function routeName() {
   const match = location.hash.match(/^#\/([a-z]+)\/?$/);
@@ -68,9 +74,61 @@ function updateMonitorUi() {
   }
 }
 
+function playBeep(times = 1) {
+  try {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    const context = new AudioCtor();
+    let at = context.currentTime + 0.03;
+    for (let index = 0; index < times; index++) {
+      const osc = context.createOscillator();
+      const gain = context.createGain();
+      osc.type = "sine";
+      osc.frequency.value = index % 2 ? 660 : 880;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.12, at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.35);
+      osc.connect(gain).connect(context.destination);
+      osc.start(at);
+      osc.stop(at + 0.4);
+      at += 0.5;
+    }
+    window.setTimeout(() => context.close().catch(() => {}), times * 600 + 500);
+  } catch (error) {
+    // Audio can be blocked until the user interacts with the page.
+  }
+}
+
+function maybeNotifyPrompt(prompt, urgent) {
+  const key = `${prompt.id}:${urgent ? "urgent" : "due"}`;
+  if (notifiedKeys.has(key)) {
+    return;
+  }
+  notifiedKeys.add(key);
+  if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+    try {
+      const note = new Notification(urgent ? "CURA: Are you there?" : "CURA check-in", {
+        body: urgent ? "You missed a check-in. Open CURA and answer now." : "It is time for your check-in. Open CURA to answer.",
+        tag: `cura-${prompt.id}`
+      });
+      note.onclick = () => {
+        window.focus();
+        note.close();
+      };
+    } catch (error) {
+      // The browser refused the notification. The in-app dialog still opens.
+    }
+  }
+  if (urgent) {
+    playBeep(3);
+  } else if (document.hidden) {
+    playBeep(1);
+  }
+}
+
 function startPolling() {
   stopPolling();
-  pollTimer = window.setInterval(pollNow, 30000);
+  pollTimer = window.setInterval(pollNow, POLL_MS);
 }
 
 function stopPolling() {
@@ -80,25 +138,96 @@ function stopPolling() {
   }
 }
 
+function queueCheckin(job) {
+  if (!state.user) {
+    return;
+  }
+  if (state.checkinOpen) {
+    return;
+  }
+  if (document.querySelector("dialog[open]")) {
+    pendingCheckin = job;
+    return;
+  }
+  openCheckin(job.kind || "routine", {
+    prompt: job.prompt || null,
+    urgent: Boolean(job.urgent),
+    trigger: job.trigger
+  });
+}
+
 async function pollNow() {
   if (!state.user || document.hidden) {
     return;
   }
   try {
     const data = await api.state();
-    if (!data.checkinDue || state.checkinOpen) {
+    if (!data.checkinDue || !data.prompt || state.checkinOpen) {
       return;
     }
-    if (document.querySelector("dialog[open]")) {
-      pendingCheckin = "routine";
-      return;
+    const prompt = data.prompt;
+    const urgent = Boolean(data.urgent || prompt.urgent || prompt.status === "missed");
+    if (dismissedPrompt && dismissedPrompt.id === prompt.id) {
+      if (Date.now() < dismissedPrompt.until) {
+        return;
+      }
+      dismissedPrompt = null;
     }
-    openCheckin("routine");
+    maybeNotifyPrompt(prompt, urgent);
+    queueCheckin({
+      kind: prompt.kind || "routine",
+      prompt,
+      urgent
+    });
   } catch (error) {
     if (error.status === 401) {
       document.dispatchEvent(new CustomEvent("cura:session-expired"));
     }
   }
+}
+
+function soundAlertCountdown() {
+  if (!state.user || state.checkinOpen) {
+    return;
+  }
+  if (document.querySelector(".sound-countdown")) {
+    return;
+  }
+  let remaining = 5;
+  const text = el("span", {
+    class: "sound-countdown-text",
+    text: `Loud sound detected. Check-in in ${remaining}s.`
+  });
+  const cancel = el("button", { class: "btn btn-quiet", type: "button" }, "I'm okay, cancel");
+  const bar = el(
+    "div",
+    { class: "sound-countdown", role: "status", "aria-live": "assertive" },
+    icon("volume"),
+    text,
+    cancel
+  );
+  const close = () => {
+    if (soundCountdownTimer) {
+      window.clearInterval(soundCountdownTimer);
+      soundCountdownTimer = null;
+    }
+    bar.remove();
+  };
+  cancel.addEventListener("click", () => {
+    close();
+    toast("Sound check-in cancelled.");
+  });
+  soundCountdownTimer = window.setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      close();
+      queueCheckin({ kind: "sound", trigger: "sound", urgent: false });
+      return;
+    }
+    text.textContent = `Loud sound detected. Check-in in ${remaining}s.`;
+  }, 1000);
+  document.body.append(bar);
+  playBeep(1);
 }
 
 function skeleton() {
@@ -173,7 +302,7 @@ async function openView(name, { focusHead = false } = {}) {
       navigate: (target) => navigate(target),
       openCheckin,
       openSchedule,
-      logout: () => logoutHandler()
+      logout: (options) => logoutHandler(options)
     });
     if (signal.aborted) {
       return;
@@ -221,18 +350,7 @@ export function initApp({ onLogout }) {
     slot.append(railNav.cloneNode(true));
   }
 
-  initSoundMonitor({
-    onAlert: () => {
-      if (state.checkinOpen) {
-        return;
-      }
-      if (document.querySelector("dialog[open]")) {
-        pendingCheckin = "sound";
-        return;
-      }
-      openCheckin("sound");
-    }
-  });
+  initSoundMonitor({ onAlert: soundAlertCountdown });
 
   document.addEventListener("click", (event) => {
     const viewButton = event.target.closest("[data-view]");
@@ -284,6 +402,13 @@ export function initApp({ onLogout }) {
 
   document.addEventListener("cura:monitor-changed", updateMonitorUi);
 
+  document.addEventListener("cura:checkin-dismissed", (event) => {
+    const promptId = event.detail?.promptId;
+    if (promptId) {
+      dismissedPrompt = { id: promptId, until: Date.now() + DISMISS_MS };
+    }
+  });
+
   document.addEventListener("cura:session-expired", () => {
     logoutHandler({ expired: true });
   });
@@ -303,11 +428,11 @@ export function initApp({ onLogout }) {
       if (document.querySelector("dialog[open]")) {
         return;
       }
-      const kind = pendingCheckin;
+      const job = pendingCheckin;
       pendingCheckin = null;
       window.setTimeout(() => {
         if (state.user && !state.checkinOpen) {
-          openCheckin(kind);
+          queueCheckin(job);
         }
       }, 240);
     },
@@ -344,6 +469,13 @@ export function hideApp() {
   stopPolling();
   stopMonitoring();
   pendingCheckin = null;
+  dismissedPrompt = null;
+  notifiedKeys = new Set();
+  if (soundCountdownTimer) {
+    window.clearInterval(soundCountdownTimer);
+    soundCountdownTimer = null;
+  }
+  document.querySelector(".sound-countdown")?.remove();
   setUser(null);
   document.body.classList.remove("app-mode");
   document.documentElement.classList.remove("app-hint");
@@ -357,4 +489,3 @@ export function hideApp() {
   updateMonitorUi();
   window.scrollTo(0, 0);
 }
-

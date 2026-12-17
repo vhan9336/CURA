@@ -111,6 +111,13 @@
   transform: translateX(3px);
 }
 
+/* Static preview (no CURA server): account entry points are not available. */
+html[data-server="off"] [data-open-auth],
+html[data-server="off"] [data-server-only],
+html[data-server="off"] .site-foot li:has([data-open-auth]) {
+  display: none !important;
+}
+
 .menu-btn {
   display: none;
 }

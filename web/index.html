@@ -1,25 +1,27 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="soft">
+<html lang="en" data-type="software" data-radius="soft" data-server="off">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CURA — A quiet safety net for living alone</title>
-  <meta name="description" content="CURA checks in during your waking hours and asks if you are safe after a loud sound. Audio is analysed on your device and never recorded or uploaded.">
+  <title>CURA — Quiet check-ins and a safety net for living alone</title>
+  <meta name="description" content="CURA checks in during your waking hours and asks if you are safe after a loud sound. Audio is analysed on your device and is never recorded or uploaded.">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
-  <link rel="canonical" href="{{CANONICAL}}">
+  <link rel="canonical" href="https://cura.vihaan-111011.workers.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CURA">
   <meta property="og:title" content="CURA — A quiet safety net for living alone">
   <meta property="og:description" content="Routine check-ins, on-device sound alerts and two emergency contacts. Nothing is recorded.">
-  <meta property="og:url" content="{{CANONICAL}}">
-  <meta property="og:image" content="{{CANONICAL}}share.png">
+  <meta property="og:url" content="https://cura.vihaan-111011.workers.dev/">
+  <meta property="og:image" content="https://cura.vihaan-111011.workers.dev/share.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CURA — a quiet safety net for living alone">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CURA — A quiet safety net for living alone">
   <meta name="twitter:description" content="Routine check-ins, on-device sound alerts and two emergency contacts. Nothing is recorded.">
-  <meta name="twitter:image" content="{{CANONICAL}}share.png">
+  <meta name="twitter:image" content="https://cura.vihaan-111011.workers.dev/share.png">
+  <meta name="twitter:image:alt" content="CURA — a quiet safety net for living alone">
   <meta name="theme-color" content="#F5F2EA">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -34,6 +36,30 @@
   <script src="/vendor/gsap.min.js" defer></script>
   <script src="/vendor/ScrollTrigger.min.js" defer></script>
   <script src="/vendor/ScrollToPlugin.min.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://cura.vihaan-111011.workers.dev/#website",
+        "url": "https://cura.vihaan-111011.workers.dev/",
+        "name": "CURA",
+        "description": "Quiet check-ins, on-device sound alerts and trusted contacts for people living alone.",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "CURA",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Android, Web",
+        "url": "https://cura.vihaan-111011.workers.dev/",
+        "description": "Quiet check-ins, on-device sound alerts and trusted contacts for people living alone.",
+        "image": "https://cura.vihaan-111011.workers.dev/share.png"
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -454,7 +480,7 @@
       <div class="wrap get-grid">
         <div class="get-copy" data-reveal>
           <h2 id="get-title">CURA is coming <em>to your phone.</em></h2>
-          <p class="lede">join the waitlist and we will email you when the app is ready. it opens the same account you make here.</p>
+          <p class="lede">join the waitlist and we will email you when the app is ready. <span data-server-only>it opens the same account you make here.</span></p>
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg btn-hero" href="/waitlist">
               join the waitlist
