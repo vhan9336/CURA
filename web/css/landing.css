@@ -28,8 +28,8 @@
 }
 
 .site-head .brand .brand-mark {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
 }
 
 .site-head .brand .brand-word {
@@ -111,6 +111,31 @@
 .site-head .menu-btn:hover {
   background: rgb(255 255 255 / 0.07);
   color: rgb(var(--ink));
+}
+
+/* Landing header: one low, soft green cloud. */
+.home-page .site-head {
+  background:
+    radial-gradient(46% 190% at 50% -70%, rgb(45 151 123 / 0.2) 0%, rgb(20 96 78 / 0.06) 52%, transparent 78%),
+    rgb(0 0 0 / 0.74);
+}
+
+.home-page .hero {
+  isolation: isolate;
+}
+
+.home-page .hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: min(560px, 78vh);
+  background:
+    radial-gradient(38% 58% at 30% 6%, rgb(34 137 110 / 0.24) 0%, rgb(18 88 71 / 0.08) 46%, transparent 74%),
+    radial-gradient(34% 54% at 68% 2%, rgb(22 104 84 / 0.2) 0%, transparent 72%),
+    radial-gradient(28% 40% at 50% 0%, rgb(64 162 135 / 0.12) 0%, transparent 72%);
+  filter: blur(22px);
+  pointer-events: none;
 }
 
 /* Static preview (no CURA server): account entry points are not available. */
