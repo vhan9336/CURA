@@ -187,16 +187,13 @@
             <li><span class="list-num">03</span><div><strong>Tab closed, mic off</strong><p>Closing the tab stops the microphone.</p></div></li>
           </ul>
         </div>
-        <div class="privacy-demo" data-privacy-demo>
+        <div class="privacy-demo" data-privacy-demo data-phase="quiet">
           <div class="privacy-demo-head">
             <span class="privacy-demo-label">On-device check</span>
-            <div class="room-switch" role="group" aria-label="Choose a room level">
-              <button class="room-btn is-active" type="button" data-room="quiet" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Quiet</button>
-              <button class="room-btn" type="button" data-room="loud" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>Loud</button>
-            </div>
+            <span class="privacy-live"><span class="live-dot" aria-hidden="true"></span>Auto demo</span>
           </div>
           <div class="privacy-visual">
-            <div class="privacy-mic" aria-hidden="true"><svg class="icon"><use href="#i-mic"/></svg></div>
+            <div class="privacy-mic" aria-hidden="true"><svg class="icon"><use href="#i-mic" data-privacy-icon/></svg></div>
             <div class="privacy-flow">
               <div class="privacy-wave" aria-hidden="true">
                 <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -211,7 +208,7 @@
             <div><span>Uploaded</span><strong>0 KB</strong></div>
             <div><span>Recorded</span><strong>Nothing</strong></div>
           </div>
-          <p class="privacy-status" data-privacy-status aria-live="polite">Low level. CURA measures loudness only.</p>
+          <p class="privacy-status" data-privacy-status>Low level. CURA measures loudness only.</p>
         </div>
       </div>
     </section>

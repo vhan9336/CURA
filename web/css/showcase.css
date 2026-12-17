@@ -86,45 +86,19 @@
   font-size: 0.8rem;
 }
 
-.room-switch {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid rgb(var(--line));
-  border-radius: var(--radius-pill);
-  background: rgb(0 0 0);
-}
-
-.room-btn {
+.privacy-live {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
+  gap: 8px;
   color: rgb(var(--muted));
-  font: inherit;
   font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 160ms var(--ease), color 160ms var(--ease);
 }
 
-.room-btn:hover {
-  color: rgb(var(--ink));
-}
-
-.room-btn.is-active {
-  background: rgb(var(--ink));
-  color: rgb(var(--on-pine));
-}
-
-.room-btn .icon {
-  width: 14px;
-  height: 14px;
+.privacy-live .live-dot {
+  width: 6px;
+  height: 6px;
+  background: rgb(var(--ink-soft));
+  box-shadow: none;
 }
 
 .privacy-visual {
@@ -153,7 +127,13 @@
   height: 21px;
 }
 
-.privacy-demo.is-loud .privacy-mic {
+.privacy-demo[data-phase="rising"] .privacy-mic {
+  border-color: rgb(var(--ink) / 0.35);
+  color: rgb(var(--ink));
+}
+
+.privacy-demo[data-phase="loud"] .privacy-mic,
+.privacy-demo[data-phase="alert"] .privacy-mic {
   border-color: rgb(var(--rust) / 0.6);
   color: rgb(var(--rust));
 }
@@ -176,7 +156,7 @@
   height: var(--h, 26%);
   border-radius: var(--radius-pill);
   background: rgb(var(--ink) / 0.28);
-  transition: height 180ms var(--ease), background-color 200ms var(--ease);
+  transition: height 140ms linear, background-color 240ms var(--ease);
 }
 
 .privacy-wave span:nth-child(1) { --h: 22%; }
@@ -196,8 +176,44 @@
 .privacy-wave span:nth-child(15) { --h: 22%; }
 .privacy-wave span:nth-child(16) { --h: 30%; }
 
-.privacy-demo.is-loud .privacy-wave span {
+.privacy-demo[data-phase="rising"] .privacy-wave span {
+  background: rgb(var(--ink) / 0.5);
+}
+
+.privacy-demo[data-phase="loud"] .privacy-wave span,
+.privacy-demo[data-phase="alert"] .privacy-wave span {
   background: rgb(var(--rust) / 0.8);
+}
+
+.privacy-question.is-in {
+  animation: privacy-in 260ms var(--ease) both;
+}
+
+@keyframes privacy-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .privacy-live .live-dot {
+    animation: demo-pulse 2s ease-in-out infinite;
+  }
+}
+
+@keyframes demo-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .privacy-question strong {
@@ -480,11 +496,6 @@
   .privacy-mic .icon {
     width: 18px;
     height: 18px;
-  }
-
-  .room-btn {
-    padding: 0 11px;
-    font-size: 0.78rem;
   }
 
   .privacy-stats div {
